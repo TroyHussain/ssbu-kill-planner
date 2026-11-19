@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="manifest" href="marthplanner.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Marth KP" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="img/marthplanner-180.png" />
+    <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+    <title>Marth Kill Planner</title>
+    <link rel="shortcut icon" href="./img/icon.png" type="image/png" />
+    <style>
+        :root {
+            --bg: #f7f7f5; --surface: #ffffff; --surface-2: #f0efec; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+            --border: rgba(11,11,11,0.12); --grid: #e1e0d9; --axis: #c3c2b7; --bad: #b42b2b;
+            --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #6250d6;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121211; --surface: #1a1a19; --surface-2: #262624; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+                --border: rgba(255,255,255,0.12); --grid: #2c2c2a; --axis: #383835; --bad: #ef6b6b;
+                --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9;
+            }
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+        main { max-width: 1180px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+        h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+        h2 { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
+        .sub { color: var(--ink-2); margin: 0 0 18px; font-size: 14px; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 20px; }
+        label { display: block; font-size: 13px; color: var(--ink-2); }
+        select { width: 100%; margin-top: 4px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font: inherit; }
+        .hint { font-size: 12px; color: var(--muted); margin-top: 3px; }
+        .stats { font-size: 12px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+        .tablewrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+        th { font-weight: 600; font-size: 12px; color: var(--ink-2); padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        th.group { text-align: center; border-left: 1px solid var(--border); }
+        td { padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td.num, th.num { text-align: right; }
+        td.pair, th.pair { border-left: 1px solid var(--border); }
+        td.best { font-weight: 700; }
+        .swatch { display: inline-block; vertical-align: middle; margin-right: 8px; }
+        .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 16px; }
+        .chartbox { position: relative; height: 380px; }
+        .chartbox canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+        .legend { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 10px; }
+        .legend button { display: inline-flex; align-items: center; font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--ink-2); cursor: pointer; }
+        .legend button:hover { border-color: var(--border); }
+        .legend button[aria-pressed="false"] { opacity: .35; }
+        .small { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--ink-2); cursor: pointer; }
+        .bar { height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; margin-top: 8px; }
+        .bar div { height: 100%; width: 0; background: var(--s1); transition: width .2s; }
+        #status { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 18px; }
+        ul.notes { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
+        ul.notes li { margin: 3px 0; }
+        .footer { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+        @media (max-width: 520px) { .charts { grid-template-columns: 1fr; } .chartbox { height: 300px; } td, th { padding: 6px 5px; } }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Marth kill planner</h1>
+    <p class="sub">Marth's kill moves, from the ledge to center stage. Marth's own percent doesn't matter here: his rage is ignored and he has no aura, so the kill percent depends only on the move, the opponent, the stage and where they stand. Works offline: just open this file.</p>
+
+    <section class="card" aria-label="Inputs">
+        <div class="controls">
+            <label>Opponent
+                <select id="opp"></select>
+                <div class="stats" id="oppStats"></div>
+            </label>
+            <label>Stage
+                <select id="stage"></select>
+                <div class="stats" id="stageStats"></div>
+            </label>
+        </div>
+        <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+        <div id="status" role="status" aria-live="polite">Starting…</div>
+    </section>
+
+    <section class="card" aria-label="Kill percents at three spots">
+        <h2>Kill % at three spots</h2>
+        <div class="tablewrap">
+            <table>
+                <thead>
+                <tr>
+                    <th rowspan="2" style="text-align:left">Move</th>
+                    <th class="group" colspan="2">At the ledge</th>
+                    <th class="group" colspan="2">Halfway to center</th>
+                    <th class="group" colspan="2">Center stage</th>
+                </tr>
+                <tr>
+                    <th class="num pair">No DI</th><th class="num">Optimal DI</th>
+                    <th class="num pair">No DI</th><th class="num">Optimal DI</th>
+                    <th class="num pair">No DI</th><th class="num">Optimal DI</th>
+                </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+            </table>
+        </div>
+        <div class="hint" style="margin-top:8px">The opponent's percent before the move. Bold marks the 3 earliest kills in each column. Moves are listed in kill order vs Mario at FD's ledge with no DI.</div>
+    </section>
+
+    <section class="card" aria-label="Charts">
+        <div class="legend" id="legend"></div>
+        <div class="hint" style="margin:-4px 0 10px">Tap a move to hide or show it. Hover or drag along a line for exact values. The dashed line marks halfway to center.</div>
+        <div class="charts">
+            <div>
+                <h2>No DI: kill % vs distance from the ledge</h2>
+                <div class="chartbox"><canvas id="chartNo" role="img" aria-label="Opponent kill percent against distance from the ledge for each Marth move, with no DI. Exact values at three spots are in the table above."></canvas></div>
+            </div>
+            <div>
+                <h2>Optimal DI: kill % vs distance from the ledge</h2>
+                <div class="chartbox"><canvas id="chartDI" role="img" aria-label="Opponent kill percent against distance from the ledge for each Marth move, with the opponent's best survival DI. Exact values at three spots are in the table above."></canvas></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card" aria-label="Assumptions">
+        <h2>Assumptions</h2>
+        <ul class="notes">
+            <li>1v1, every move fully fresh (×1.05), launch rate 1.0, no items. Marth's rage is ignored (×1.0) and Marth has no aura.</li>
+            <li>Every character is a point, standing on the floor (not crouching). The opponent is launched toward the ledge they're near; Marth faces whichever way sends them there.</li>
+            <li>Tipper hitboxes unless marked sourspot. Utilt is its early (frame 6) tipper; Dolphin Slash is its strong first hit. Smash attacks and Shield Breaker are uncharged; aerials are full hop (no ×0.85 short-hop penalty). Uthrow is the throw's own launch; the opponent is thrown from where they stand.</li>
+            <li>Multi-hit moves count the earlier hits: Dancing Blade 4 after hits 1–3 (3% + 3% + 4%), nair's 2nd hit after its 1st (5%). The opponent's percent is measured before the move starts.</li>
+            <li>The list: Marth's earliest kills on Mario standing at FD's ledge with no DI (ranked with the calculator's full engine), without down smash, plus sour fsmash, sour usmash, Dolphin Slash, tipper utilt and uthrow. Not included: fully charged Shield Breaker (it would be first at 18.8%), Counter (its damage depends on the countered attack), the Final Smash, and ledge and getup attacks.</li>
+            <li>A KO counts whenever the opponent crosses a side or top blast zone, including after hitstun ends while momentum still carries them. (The calculator's own KO check stops when hitstun ends, which made sideways kills look up to ~17% later.) <b>No DI</b>: the opponent does nothing. <b>Optimal DI</b>: their best survival DI (every stick angle, to 1°), then holding back toward the stage once hitstun ends, at their own air speed and acceleration. Not modelled: double jumps, air dodges or specials to stop momentum.</li>
+            <li>Engine limits: no character hurtbox or ECB, and moving or transforming stage parts use their default layout.</li>
+        </ul>
+        <div class="footer">
+            <span id="selfcheck"></span>
+            <span id="storage"></span>
+            <button class="small" id="clearStore">Clear saved tables</button>
+        </div>
+    </section>
+</main>
+
+<script src="js/formulas.js"></script>
+<script src="js/knockback.js"></script>
+<script src="js/killplanner-data.js"></script>
+<script src="js/killplanner-core.js"></script>
+<script src="js/killplanner-chart.js"></script>
+<script src="js/marthplanner.js"></script>
+<script>
+    // Installed-app support: keep the files on the device (needs http(s); skipped when opened as a file)
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('killplanner-sw.js');
+</script>
+</body>
+</html>
