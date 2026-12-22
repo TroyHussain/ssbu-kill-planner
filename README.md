@@ -4,6 +4,7 @@ Kill percents for Marth's and Lucario's kill moves in Super Smash Bros. Ultimate
 the ledge, for any opponent and stage, with and without DI. Works offline and installs on a phone (Safari: Share,
 then Add to Home Screen).
 
+- [CeruLedgetrapping](ceruledgetrapping.html): Lucario's kill moves at the ledge in one table, at 0, 50, 100 or 150%
 - [Marth Kill Planner](marthplanner.html)
 - [Lucario Kill Planner](killplanner.html)
 

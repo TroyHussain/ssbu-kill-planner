@@ -1,10 +1,12 @@
-// Service worker for the Lucario and Marth kill planners: keeps their files on the device so the installed apps
+// Service worker for CeruLedgetrapping and the Lucario and Marth kill planners: keeps their files on the device so the installed apps
 // open with no connection. Serves the saved copy at once and refreshes it in the background when online, so an
 // update shows up the second time an app is opened. Other pages in this folder are left alone.
-const CACHE = 'kill-planner-v2';
+const CACHE = 'kill-planner-v3';
 const ASSETS = ['killplanner.html', 'killplanner.webmanifest', 'marthplanner.html', 'marthplanner.webmanifest', 'js/formulas.js',
 	'js/knockback.js', 'js/killplanner-data.js', 'js/killplanner-core.js', 'js/killplanner-chart.js', 'js/killplanner.js',
-	'js/marthplanner.js', 'img/killplanner-180.png', 'img/killplanner-512.png', 'img/marthplanner-180.png', 'img/marthplanner-512.png'];
+	'js/marthplanner.js', 'img/killplanner-180.png', 'img/killplanner-512.png', 'img/marthplanner-180.png', 'img/marthplanner-512.png',
+	'ceruledgetrapping.html', 'ceruledgetrapping.webmanifest', 'js/ceruledgetrapping-core.js', 'js/ceruledgetrapping-table.js', 'js/aura.js',
+	'js/ceruledgetrapping.js', 'img/ceruledgetrapping-180.png', 'img/ceruledgetrapping-512.png'];
 const urls = () => ASSETS.map(a => new URL(a, self.registration.scope).href);
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(urls())).then(() => self.skipWaiting())); });
