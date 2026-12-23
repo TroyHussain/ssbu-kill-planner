@@ -1,5 +1,5 @@
 // V2 renderer for the calculator's level / enabled / step interface.
-// All coordinates below are relative to the selected percentage.
+// A shield cancel collapses at the old button while 150% is already selected.
 // Use the factory name expected by the shared UI, including cached V1 clients.
 window.AuraSmoke = function AuraSphere(canvas, {source}) {
     const ctx = canvas.getContext('2d');
@@ -8,14 +8,15 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     const flames = createAuraFlames();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const {sin,cos,PI,pow,min,max} = Math, tau = 2*PI;
-    // Index by Lucario's percentage button. Zero is an active charge.
-    // Keeping the presets together also keeps the CPU and GPU in sync.
+    // The first three buttons charge. The last one ends the charge.
+    const CANCEL_LEVEL=3, CANCEL_SECONDS=10/60;
+    const buttons=document.querySelectorAll('#pct button');
     const tiers = [
         { radius:.34, power:1/3, spin:1.05, shade:.16, rate:.52, rim:.13, gold:0 },
         { radius:.515, power:2/3, spin:1.8, shade:.50, rate:.77, rim:.26, gold:0 },
-        { radius:.59, power:1, spin:2.55, shade:.72, rate:1, rim:.39, gold:.86 },
-        { radius:.68, power:1.2, spin:2.94, shade:.77, rate:1.09, rim:.43, gold:1.02 }
+        { radius:.59, power:1, spin:2.55, shade:.72, rate:1, rim:.39, gold:.86 }
     ];
+    let closing=null;
     let w, h, dpr, level=-1, enabled=true, raf=0, last=0, elapsed=0, attack=1;
     const frac = x => x-Math.floor(x);
     const rand = seed => frac(sin(seed*54.46+4.1)*43972.45);
@@ -29,10 +30,10 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
 
     // Broad gold petals behind a blue-white rim. A lobe grows, leans to
     // one side and falls back into the rim on its own continuous clock.
-    function corona(r,t,gold,amplitude) {
+    function corona(r,t,gold,amplitude,speed) {
         const count=gold ? 11 : 19;
         const sector=tau/count, base=r*(gold?1.065:1.095);
-        const rate=(gold?5.6:4.1)*tiers[level].rate;
+        const rate=(gold?5.6:4.1)*speed;
         const phase=t*tau*rate;
         const valley=i=>sector*(i+(gold?.1:.44)+.14*sin(3*sector*i+phase*.43));
         const fill=ctx.createRadialGradient(0,0,r,0,0,r*(gold?1.76:1.48));
@@ -66,9 +67,8 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     }
 
     // The fallback uses the same angular velocities as the GPU core.
-    function fallback(r,t) {
+    function fallback(r,t,{power,spin}) {
         ctx.save();
-        const {power,spin}=tiers[level];
         const phase=t*tau*spin;
         ctx.beginPath();
         ctx.arc(0,0,r,0,tau);
@@ -103,19 +103,28 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
 
     function draw() {
         ctx.clearRect(0,0,w,h);
-        const rect=source();
+        const rect=closing ? closing.button.getBoundingClientRect() : source();
         const x=rect.left+rect.width/2, y=rect.top+rect.height/2;
-        const t=elapsed, tier=tiers[level], full=level>=2, maxAura=level===3;
+        const index=closing ? closing.from : level;
+        const tier=tiers[index], full=index===2, t=elapsed;
+        // Reel in the outer strokes first. The core holds its size for two
+        // frames, then pinches down to a point at its original center.
+        const u=closing ? closing.age/CANCEL_SECONDS : 0;
+        const pinch=max(0,(u-.2)/.8);
+        const scale=1-pinch*pinch*(3-2*pinch);
+        const pull=(1-u)**2;
         const charge=min(1,attack/.29);
         const snap=sin(PI*charge)*sin(PI*(charge-.38));
         const radius=rect.width*tier.radius;
-        const r=radius*(1+.012*sin(17*t)+.21*snap);
+        const r=radius*(1+.012*sin(17*t)+.21*snap)*scale;
+        // Close the old button face around the shrinking orb.
+        if(closing) closing.button.style.setProperty('--opening', rect.width*.7*scale+'px');
         const flare=sin(PI*charge)**4;
         ctx.save();
         ctx.translate(x,y);
         // Dark adaptation radiates from the same point as the core.
         const reach=Math.max(Math.hypot(max(x,w-x),max(y,h-y)),1);
-        ctx.globalAlpha=tier.shade;
+        ctx.globalAlpha=tier.shade*pull;
         glow(reach,[[0,'#00165e'],[.47,'#020d2b'],[1,'#01051c']]);
         ctx.globalAlpha=1;
         glow(r*4.4,[[0,'#19fdff'],[.24,'#077effde'],[.54,'#0548f578'],[1,'#0011dd00']]);
@@ -124,37 +133,60 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
             glow(3.8*r,[[0,'#fff'],[.23,'#ecffff'],[.45,'#57e9ff91'],[1,'#0791ff00']]);
             ctx.globalAlpha=1;
         }
-        if(level>=1) drawAuraWind(ctx,attack,radius,full,max(w,h));
+        ctx.globalAlpha=1-u;
+        if(index>=1) drawAuraWind(ctx,attack,radius*pull,full,max(w,h));
         if(full) {
-            const reachScale=maxAura ? 1.09 : 1;
-            flames(ctx,t,r*reachScale,attack);
-            drawAuraLightning(ctx,t,r*reachScale,attack);
+            flames(ctx,t,r*pull,attack);
+            drawAuraLightning(ctx,t,r*pull,attack);
         }
+        ctx.globalAlpha=1;
         glow(r*1.82,[[0,'#008fff'],[.51,'#e5ffff'],[.57,'#6ffaff'],[.67,'#08c5ffa1'],[1,'#1562ff00']]);
-        if(full) corona(r,t,true,tier.gold*(1+.4*snap));
-        corona(r,t,false,tier.rim*(1+.5*snap));
-        if(!core?.draw(x,y,r,t,tier.power,tier.spin)) fallback(r,t);
+        if(full) corona(r,t,true,tier.gold*(1+.4*snap)*pull,tier.rate);
+        corona(r,t,false,tier.rim*(1+.5*snap)*pull,tier.rate);
+        if(!core?.draw(x,y,r,t,tier.power,tier.spin)) fallback(r,t,tier);
         ctx.restore();
     }
 
+    function endCancel(){
+        if(!closing) return;
+        closing.button.classList.remove('releasing');
+        closing.button.style.removeProperty('--opening');
+        closing=null;
+    }
+    function clear(){
+        ctx.clearRect(0,0,w,h);
+        core?.hide();
+    }
+    function advance(dt){
+        if(closing){
+            closing.age+=dt;
+            if(closing.age>=CANCEL_SECONDS){
+                endCancel();
+                clear();
+                return;
+            }
+        }
+        elapsed+=dt;
+        // Don't start fresh gusts or restart a tap flare during a cancel.
+        if(!closing) attack+=dt;
+        draw();
+    }
     function tick(now) {
         const dt=(now-last)/1000;
         // Avoid redrawing a full-size background at 120 Hz for the idle orb.
         if(dt>=(level===0 && attack>.32 ? 1/32 : 1/125)) {
             last=now;
-            elapsed+=min(dt,.065);
-            attack+=min(dt,.065);
-            draw();
+            advance(closing ? dt : min(dt,.065));
         }
-        raf=requestAnimationFrame(tick);
+        if(level!==CANCEL_LEVEL || closing) raf=requestAnimationFrame(tick);
     }
     function refresh(){
         cancelAnimationFrame(raf);
-        const active=enabled && level>=0;
+        if(!enabled || reduced.matches || document.hidden) endCancel();
+        const active=enabled && level>=0 && level!==CANCEL_LEVEL;
         document.body.classList.toggle('has-sphere',active);
-        if(!active || document.hidden) {
-            ctx.clearRect(0,0,w,h);
-            core?.hide();
+        if((!active && !closing) || document.hidden) {
+            clear();
             return;
         }
         if(reduced.matches){ elapsed=2.36;attack=1; }
@@ -185,12 +217,23 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     resize();
     return {
         ok:true,
-        level(n,burst){level=n;attack=burst?0:1;refresh();},
+        get staticOnly(){return level===CANCEL_LEVEL;},
+        level(n,burst){
+            if(burst && n===CANCEL_LEVEL && level===n) return;
+            endCancel();
+            if(n===CANCEL_LEVEL && burst && enabled && !reduced.matches && tiers[level]){
+                closing={from:level,button:buttons[level],age:0};
+                closing.button.classList.add('releasing');
+            }else{
+                attack=burst?0:1;
+            }
+            level=n;
+            refresh();
+        },
         enabled(value){enabled=value;refresh();},
         step(frames){
             cancelAnimationFrame(raf);
-            elapsed+=frames/60;attack+=frames/60;
-            if(level>=0 && enabled) draw();
+            if(enabled && (tiers[level] || closing)) advance(frames/60);
         }
     };
 };

@@ -1,7 +1,7 @@
 // Service worker for CeruLedgetrapping and the Lucario and Marth kill planners: keeps their files on the device so the installed apps
 // open with no connection. Serves the saved copy at once and refreshes it in the background when online, so an
 // update shows up the second time an app is opened. Other pages in this folder are left alone.
-const CACHE = 'kill-planner-v5';
+const CACHE = 'kill-planner-v6';
 const ASSETS = ['killplanner.html', 'killplanner.webmanifest', 'marthplanner.html', 'marthplanner.webmanifest', 'js/formulas.js',
 	'js/knockback.js', 'js/killplanner-data.js', 'js/killplanner-core.js', 'js/killplanner-chart.js', 'js/killplanner.js',
 	'js/marthplanner.js', 'img/killplanner-180.png', 'img/killplanner-512.png', 'img/marthplanner-180.png', 'img/marthplanner-512.png',

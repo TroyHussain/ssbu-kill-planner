@@ -7,9 +7,10 @@
 	const PERCENTS = [0, 50, 100, 150];
 	const KEY = document.body.dataset.settingsKey || 'ceruledgetrapping.settings';
 
-	// Remembered: opponent, stage, percent, smoke. Distance and stocks go back to the defaults on every open, so a
-	// setting left over from last week can't quietly change the numbers.
-	const state = { opp: 'Joker', stage: 'Final Destination', L: 0, fx: true, d: Ceru.DEFAULT_D, stock: '0' };
+	// V2 starts each session at its opening percent. V1 remembers the last pick.
+	const opening = Number(document.body.dataset.openPercent);
+	const rememberPercent = !PERCENTS.includes(opening);
+	const state = { opp: 'Joker', stage: 'Final Destination', L: rememberPercent ? 0 : opening, fx: true, d: Ceru.DEFAULT_D, stock: '0' };
 	try {
 		// Seed the upgraded app from V1 once, keeping both versions independent.
 		const legacy = document.body.dataset.legacyKey;
@@ -17,10 +18,10 @@
 		const s = saved ? JSON.parse(saved) : {};
 		if (KPCore.character(s.opp)) state.opp = s.opp;
 		if (KP_DATA.stages[s.stage]) state.stage = s.stage;
-		if (PERCENTS.includes(s.L)) state.L = s.L;
+		if (rememberPercent && PERCENTS.includes(s.L)) state.L = s.L;
 		if (s.fx === false) state.fx = false;
 	} catch (e) { /* storage unavailable: start from the defaults */ }
-	const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ opp: state.opp, stage: state.stage, L: state.L, fx: state.fx })); } catch (e) { /* fine */ } };
+	const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ opp: state.opp, stage: state.stage, L: rememberPercent ? state.L : undefined, fx: state.fx })); } catch (e) { /* fine */ } };
 
 	// ---------- Kill knockback: shipped table first, live physics otherwise ----------
 	const shipped = window.CERU_TABLE && CERU_TABLE.key === Ceru.tableKey() ? CERU_TABLE : null;
@@ -75,7 +76,7 @@
 		const from = cells.map(c => c.shown);
 		const put = (c, v) => { c.shown = v; c.el.textContent = v === null ? '–' : v; c.el.classList.toggle('never', v === null); };
 		cancelAnimationFrame(roll); clearTimeout(settle);
-		if (!animate || document.hidden || (still && still.matches)) { cells.forEach((c, i) => put(c, goal[i])); return; }
+		if (!animate || aura.staticOnly || document.hidden || (still && still.matches)) { cells.forEach((c, i) => put(c, goal[i])); return; }
 		const t0 = performance.now();
 		const tick = now => {
 			const t = Math.min(1, Math.max(0, now - t0) / 320), e = 1 - Math.pow(1 - t, 3);
