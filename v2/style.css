@@ -14,7 +14,6 @@
 }
 *{box-sizing:border-box;min-width:0}
 body{
-    /* Phones get the desktop layout too (the page's viewport is 1000 wide); narrow windows just shrink it */
     -webkit-text-size-adjust:100%;text-size-adjust:100%;
     margin:0;background:var(--night);color:var(--ice);isolation:isolate;
     font:500 16px/1.4 var(--face);-webkit-tap-highlight-color:transparent;
@@ -245,5 +244,42 @@ input[type=range]{width:100%;display:block;height:30px}
     main{padding-top:12px;padding-bottom:12px}
     header{height:36cqw;margin-bottom:2cqw}
     .guardian{width:42%}
+}
+/* Portrait controls stay put as the number of rows changes. */
+@media (max-width: 680px) and (orientation:portrait), (max-width: 545px) {
+    main{
+        grid-template-columns:minmax(0,1fr);align-content:start;
+        max-width:500px;row-gap:clamp(39px,12vw,60px);
+        padding: max(12px,env(safe-area-inset-top)) 4.5% max(12px,env(safe-area-inset-bottom));
+    }
+    header{height:34cqw;margin-bottom:3cqw}
+    .guardian{width:40%;right:0;bottom:-6%}
+    .title{width:64%;left:0;transform:translateY(-51%)}
+    .legend{margin-bottom:6.4cqw}
+    .field{margin-top:6px}
+    fieldset{margin-top:5cqw}
+    .picks label,.legend{font-size:max(11px,3.6cqw);letter-spacing:.09em}
+    .pick-name{font-size:max(13px,4.35cqw)}
+    .where{font-size:max(12px,3.6cqw)}
+    details{margin-top:4px}
+    summary{min-height:44px}
+}
+@media (min-width:546px) and (max-height:510px) and (orientation:landscape) {
+    main{padding-top:max(9px,env(safe-area-inset-top));padding-bottom:max(9px,env(safe-area-inset-bottom));column-gap:5%}
+    header{height:31cqw;margin-bottom:3cqw}
+    .guardian{width:38%;right:0}
+    .title{transform:translateY(-48%)}
+    .legend{margin-bottom:6cqw}
+    .picks label,.legend{letter-spacing:.08em;font-size:max(10px,3.5cqw)}
+    .pick-name{font-size:max(12px,4.25cqw)}
+    fieldset{margin-top:5cqw}
+    .field{margin-top:5px}
+    thead th{padding-block:2.7cqw}
+    td{height:9.75cqw}
+    tr:is(.top,.mid,.end) td{height:6.95cqw}
+    .where{padding-block:2cqw}
+    details{margin-top:0}
+    summary{padding:8px 10px;min-height:44px}
+    main:has(details[open]){align-items:start}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
