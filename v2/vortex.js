@@ -68,7 +68,7 @@ function createVortex(underlay) {
         vec3 deep=vec3(.055,.125,.53);
         vec3 blue=vec3(.055,.35,1.);
         vec3 cyan=vec3(.08,.91,1.);
-        vec3 hot=vec3(.99,1.,1.);
+        vec3 hot=vec3(1.);
         float light=.48+.20*arc.y+.18*wake.x+grit+.42*cut;
         vec3 c=mix(deep,blue,smoothstep(.17,.54,light));
         c=mix(c,cyan,smoothstep(.49,.78,light));
@@ -100,7 +100,10 @@ function createVortex(underlay) {
         c=mix(c,cyan,smoothstep(.78,.96,rim));
         c=mix(c,hot,smoothstep(.915,1.,radius+.023*grit));
 
-        float a=1.-smoothstep(.985,1.,radius);
+        // Reveal real HDR white underneath only where all three channels
+        // are bright. This keeps the saturated blue pockets and cyan edges.
+        float white=smoothstep(.55,.97,min(c.r,min(c.g,c.b)));
+        float a=(1.-white)*(1.-smoothstep(.97,1.,radius));
         gl_FragColor=vec4(c*a,a);
     }
 `;

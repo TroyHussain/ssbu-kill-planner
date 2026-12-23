@@ -64,9 +64,12 @@ const drawAuraWind = (() => {
             axis[k+2]=-dy/length; axis[k+3]=dx/length;
         }
     }
-    function paint(ctx,recipe,width,palette,drift) {
+    function paint(ctx,recipe,width,palette,drift,accents) {
         const blue=recipe===plume || recipe===surge;
-        for(const [from,to,back,front,bow,size,ink] of recipe){
+        for(const stroke of recipe){
+            const [from,to,back,front,bow,size,ink]=stroke;
+            // Carry one fine ridge along the long edge of the primary tine.
+            const ridge=stroke===recipe[0] && width>1 ? [] : null;
             const first=Math.round(from*N), last=Math.round(to*N);
             ctx.beginPath();
             for(const side of [1,-1]){
@@ -82,15 +85,22 @@ const drawAuraWind = (() => {
                     const offset=width*(mid+side*size*profile*(1+.32*wave));
                     const k=i*4;
                     ctx.lineTo(axis[k]+offset*axis[k+2],axis[k+1]+offset*axis[k+3]);
+                    if(ridge && (j%2===0 || j===last-first)){
+                        const taper=sin(PI*u)*smooth(u/.34)*ctx.globalAlpha;
+                        const center=mid-size*profile*(blue ? .47 : .33);
+                        const h=width*(center+side*size*(blue ? .28 : .44)*taper);
+                        ridge.push(axis[k]+h*axis[k+2],axis[k+1]+h*axis[k+3]);
+                    }
                 }
             }
             ctx.closePath();
+            if(ridge) accents.polygon(ctx,blue || recipe===thread?'plasma':'ice',ridge);
             ctx.fillStyle=palette[ink];
             ctx.fill();
         }
     }
 
-    function gust(ctx,age,path,brush,angle,bend,reach,width,alpha,blur) {
+    function gust(ctx,age,path,brush,angle,bend,reach,width,alpha,blur,accents) {
         if(age<=0 || age>=1) return;
         // The head accelerates into the core first. The trailing edge hangs
         // in midair, then snaps through the rim. No permanent line to the orb.
@@ -104,16 +114,16 @@ const drawAuraWind = (() => {
         ctx.globalAlpha*=alpha*smooth(age/.18);
         const blue=brush===plume || brush===surge, thin=brush===thread;
         const g=ctx.createLinearGradient(axis[0],axis[1],axis[4*N],axis[4*N+1]);
-        g.addColorStop(0,thin?'#53f6ff00':blue?'#122bdf44':'#9ebfff33');
-        g.addColorStop(.26,thin?'#35ffeebb':blue?'#1745ffef':'#b9ddffda');
-        g.addColorStop(.72,thin?'#67fff7':blue?'#04bfff':'#f2fcff');
-        g.addColorStop(1,thin?'#83ffff22':blue?'#a3ffff':'#ffffff');
+        g.addColorStop(0,thin?'#53f6ff00':blue?'#2013ae8a':'#426efa63');
+        g.addColorStop(.26,thin?'#18fff0ee':blue?'#145bffff':'#afdeffff');
+        g.addColorStop(.72,thin?'#75fff7':blue?'#00c4ff':'#ecfeff');
+        g.addColorStop(1,thin?'#83ffff77':blue?'#a3ffff':'#ffffff');
         // A localized glow follows the head as it is swallowed. Keep
         // its light behind the rim, clear of the percentage label.
         if(!thin && age>.39 && age<.79){
             const x=axis[30*4],y=axis[30*4+1];
             const glow=ctx.createRadialGradient(x,y,0,x,y,width*3.4);
-            glow.addColorStop(0,blue?'#15dbffab':'#defdffa6');
+            glow.addColorStop(0,blue?'#00aaffb0':'#5cbaff9e');
             glow.addColorStop(1,'#008fff00');
             ctx.save();
             ctx.globalAlpha*=sin(PI*(age-.39)/.4);
@@ -122,16 +132,16 @@ const drawAuraWind = (() => {
             ctx.restore();
         }
         ctx.shadowBlur=blur;
-        ctx.shadowColor=thin?'#28ffeca6':blue?'#0053ffcc':'#49b5ff88';
-        let highlight='#e3f6ffd6';
+        ctx.shadowColor=thin?'#00d5ffdf':blue?'#000677e0':'#08108dc9';
+        let highlight='#f0fdfffa';
         if(blue){
             highlight=ctx.createLinearGradient(axis[0],axis[1],axis[4*N],axis[4*N+1]);
             highlight.addColorStop(0,'#0040ff22');
-            highlight.addColorStop(.44,'#00bdffef');
-            highlight.addColorStop(.82,'#58fdff');
+            highlight.addColorStop(.44,'#00d9ffff');
+            highlight.addColorStop(.82,'#75ffff');
             highlight.addColorStop(1,'#ddffff');
         }
-        paint(ctx,brush,min(width*open,extent*.133),[g,highlight,'#2979ffca'],age*9+angle);
+        paint(ctx,brush,min(width*open,extent*.133),[g,highlight,'#1624ecf6'],age*9+angle,accents);
         ctx.restore();
     }
 
@@ -140,35 +150,44 @@ const drawAuraWind = (() => {
     // pairs strike on different axes instead of spinning a fixed set of rays.
     const bluePaths=[wave,curl,scythe,whip,curl,bow];
     const whitePaths=[slash,hook,bow,slash,scythe,hook,slash];
-    return function drawAuraWind(ctx,seconds,r,full,viewport) {
-        const time=seconds*(full ? 1 : .78);
+    // Keep the natural cadence for seven frames. Then close the emitter
+    // and let even the slowest plume finish its entire flight at full reach.
+    const cutoff=7/60, releaseDuration=30/60;
+    function draw(ctx,seconds,r,full,viewport,accents,release=0) {
+        const rate=full ? 1 : .78, time=(seconds+min(release,cutoff))*rate;
+        const coastTime=max(0,release-cutoff);
+        const progress=coastTime/(releaseDuration-cutoff);
+        const travel=coastTime*rate*(1-progress)+.375*progress*progress;
+        function coast(age,life) {
+            return age<=0 ? age : age+travel/life;
+        }
         const reach=full ? min(8.65*r,max(6.9*r,viewport*.52)) : 4.65*r;
         const scale=r*(full ? 1 : .72);
         const blur=ctx.getTransform().a*scale;
         const onset=1+.32*(1-smooth(time/.33));
-        const opacity=full ? .98 : .76;
+        const opacity=full ? 1 : .98;
 
-        function pair(id,age,path,style,angle,bend,length,size) {
+        function pair(id,age,life,path,style,angle,bend,length,size) {
             for(let side=0;side<2;side++){
-                const u=age-side*.067;
+                const u=coast(age-side*.067,life);
                 const turn=.37*u*bend;
                 const direction=angle+side*(PI+.09*sin(id*4.8))+turn;
                 gust(ctx,u,path,style,direction,bend*(1+.12*side),reach*length*(1-.09*side),
-                    scale*size*onset,opacity,blur*(style===plume || style===surge ? .18 : .09));
+                    scale*size*onset,opacity,blur*(style===plume || style===surge ? .18 : .12),accents);
             }
         }
         // Curved teal filaments skim the outside of the much wider pulls.
         const fine=full ? .16 : .24;
         for(let i=floor(time/fine);i>=0 && time-i*fine<.4;i--){
             const age=(time-i*fine)/.36;
-            const angle=3.04+i*2.31+.36*age;
-            gust(ctx,age,i%2?hook:bow,thread,angle,1.22,reach*.86,scale*.031,.88,blur*.08);
-            if(full) gust(ctx,age-.09,bow,thread,angle+PI,1,reach*.79,scale*.023,.8,blur*.08);
+            const angle=3.04+i*2.31+.36*coast(age,.36);
+            gust(ctx,coast(age,.36),i%2?hook:bow,thread,angle,1.22,reach*.86,scale*.033,.96,blur*.09,accents);
+            if(full) gust(ctx,coast(age-.09,.36),bow,thread,angle+PI,1,reach*.79,scale*.026,.9,blur*.09,accents);
         }
         const blue=full ? .159 : .23;
         for(let i=floor(time/blue);i>=0 && time-i*blue<.44;i--){
-            const age=(time-i*blue)/(.337+.036*cos(i*3.3));
-            pair(i,age,bluePaths[i%bluePaths.length],i%2 ? surge : plume,3.06+i*.87+.23*sin(i*2.8),
+            const life=.337+.036*cos(i*3.3), age=(time-i*blue)/life;
+            pair(i,age,life,bluePaths[i%bluePaths.length],i%2 ? surge : plume,3.06+i*.87+.23*sin(i*2.8),
                 .93+.25*sin(i*3.9),.8+.145*cos(i*2.6),.48+.12*cos(i*3.1));
         }
         // A deep blue hook turns through the gap left by each second pair.
@@ -176,25 +195,36 @@ const drawAuraWind = (() => {
             const spacing=.252;
             for(let i=floor(time/spacing);i>=0 && time-i*spacing<.42;i--){
                 const age=(time-i*spacing)/.334-.16;
-                const a=3.36+.66*sin(i*1.96)-.39*age;
-                gust(ctx,age,hook,surge,a,-1.05,reach*.68,scale*.35,.88,blur*.16);
-                gust(ctx,age-.07,hook,thread,a-.05,-1.22,reach*.73,scale*.031,.76,blur*.075);
+                const a=3.36+.66*sin(i*1.96)-.39*coast(age,.334);
+                gust(ctx,coast(age,.334),hook,surge,a,-1.05,reach*.68,scale*.35,.96,blur*.16,accents);
+                gust(ctx,coast(age-.07,.334),hook,thread,a-.05,-1.22,reach*.73,scale*.031,.9,blur*.075,accents);
             }
         }
         const white=full ? .115 : .18;
         for(let i=floor(time/white);i>=0 && time-i*white<.41;i--){
-            const age=(time-i*white)/(.266+.046*sin(i*2.7));
+            const life=.266+.046*sin(i*2.7), age=(time-i*white)/life;
             const path=whitePaths[i%whitePaths.length], wide=path===slash || path===scythe;
-            pair(i,age,path,wide?fork:blade,3.64+i*1.18+.26*sin(i*.95),
+            pair(i,age,life,path,wide?fork:blade,3.64+i*1.18+.26*sin(i*.95),
                 i%3===1?-1:1,.96+.19*sin(i*3.8),wide ? .265 : .151);
             // A shorter cut crosses the previous blue pull diagonally, then
             // folds across its own partner. The two sides are slightly offset.
             if(full && i%3!==2){
                 const tilt=3.32+.61*sin(i*2.15);
                 const lag=age-.21;
-                gust(ctx,lag,wide?bow:whip,blade,tilt-.26*lag,-.94,reach*.72,scale*.139,.94,blur*.08);
-                gust(ctx,lag-.04,wide?bow:whip,blade,tilt+PI-.21*lag,-1.14,reach*.63,scale*.11,.75,blur*.08);
+                gust(ctx,coast(lag,life),wide?bow:whip,blade,tilt-.26*coast(lag,life),-.94,reach*.72,scale*.139,.98,blur*.1,accents);
+                gust(ctx,coast(lag-.04,life),wide?bow:whip,blade,tilt+PI-.21*coast(lag,life),-1.14,reach*.63,scale*.11,.9,blur*.1,accents);
             }
         }
-    };
+        // A final offset pair takes the open diagonals past the selectors.
+        // Stagger their arrivals so the last curve reads after the core closes,
+        // even when the tap lands between two widely spaced 50% gusts.
+        if(release>0){
+            const a=(release-5/60)/(releaseDuration-8/60);
+            const b=(release-cutoff)/(releaseDuration-cutoff);
+            gust(ctx,a,scythe,blade,5.58+.36*a,-.9,reach*.77,scale*.18,.98,blur*.11,accents);
+            gust(ctx,b,bow,surge,2.77+.36*b,-1,reach*.78,scale*.31,1,blur*.16,accents);
+        }
+    }
+    draw.releaseDuration=releaseDuration;
+    return draw;
 })();

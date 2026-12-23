@@ -5,11 +5,11 @@
 :root{
     color-scheme:dark;
     --night:#000;
-    --ice:#e9f6ff;
-    --mist:#aec6e3;
-    --cyan:#66ecff;
-    --violet:#c0a6ff;
-    --line:#6faefd40;
+    --ice:#fff;
+    --mist:#d5e7fa;
+    --cyan:#69f2ff;
+    --violet:#cbafff;
+    --line:#79baff54;
     --face:Barlow,"Arial Narrow",system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
@@ -23,16 +23,30 @@ body{
 /* The HDR photo and the mountains' pure black on top of it, placed identically (tools/build_hdr_background.py) */
 .sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:6% 50%}
 .ink{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:6% 50%;pointer-events:none;z-index:-1}
-/* The aura passes behind that black, so the mountains stay pixel-off; charge.js cuts a hole around the sphere */
+/* Only the diffuse halo sits behind the black. Thin strokes cross the silhouette. */
+.aura-accent{
+    position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;
+    overflow:hidden;
+}
+.aura-ridge{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(100%)}
+.aura-ember{position:absolute;left:0;top:0;width:64px;height:64px;transform-origin:0 0;mask-repeat:no-repeat}
 .halo{
     position:fixed;left:0;top:0;width:400px;height:400px;pointer-events:none;z-index:-1;
     background:radial-gradient(closest-side,#19fdff,#077effde 45%,#0548f548 72%,#0011dd00);
 }
 .halo[hidden]{display:none}
-.sphere-core,.sphere-rim{position:fixed;left:0;top:0;pointer-events:none;z-index:-1}
+.sphere-core,.sphere-rim,.sphere-heat{position:fixed;left:0;top:0;pointer-events:none;z-index:-1}
+/* Keep both gain-map layers outside the SDR contrast filter. */
+.sphere-heat{
+    width:400px;height:400px;clip-path:circle(25%);
+    mask-image:radial-gradient(closest-side,#000 54%,#000d 64%,#0005 79%,transparent 89%);
+}
+.sphere-heat.ring-only{
+    mask-image:radial-gradient(closest-side,transparent 45%,#000 49%,#000 55%,#0008 72%,transparent 85%);
+}
 .sphere-rim{
     width:288px;height:288px;margin:0;
-    mask-image:radial-gradient(closest-side,transparent 58%,#000b 64%,#000 66%,#0009 70%,#0003 80%,transparent 92%);
+    mask-image:radial-gradient(closest-side,transparent 60%,#0009 64%,#000 66%,#000b 69%,#0002 77%,transparent 86%);
 }
 .sphere-rim[hidden]{display:none}
 #aura,.sphere-core,.halo{filter:contrast(1.12) saturate(1.25)}
@@ -62,15 +76,15 @@ header{position:relative;height:47cqw;margin:0 0 4cqw;isolation:isolate}
 }
 .crest{display:block;width:88%;margin:0 auto 2cqw;filter:drop-shadow(0 0 6px #03c8ff)}
 h1{margin:0;font:600 10.6cqw/1 Cinzel,serif;text-transform:uppercase;letter-spacing:-.04em}
-h1 span{display:block;background:linear-gradient(#fff 20%,#d3f1ff 57%,#7da6df);background-clip:text;color:transparent}
+h1 span{display:block;background:linear-gradient(#fff 20%,#f3fbff 57%,#a8d7ff);background-clip:text;color:transparent}
 h1 span+span{
     font-size:.58em;letter-spacing:.39em;padding-left:.39em;margin-top:1.5cqw;
-    background:linear-gradient(#edffff,#62dfff);background-clip:text;
+    background:linear-gradient(#fff 20%,#91efff);background-clip:text;
 }
 .picks,.pct{display:grid;grid-template-columns:44fr 56fr;gap:2.5cqw}
 .picks label,.legend{
     font:600 clamp(12px,3.45cqw,17px)/1.2 var(--face);
-    letter-spacing:.14em;text-transform:uppercase;color:#e1f5ff;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--ice);
     text-shadow:0 1px 2px #000,0 0 5px #000,0 0 10px #000;
 }
 .field{position:relative;margin-top:8px}
@@ -86,9 +100,9 @@ h1 span+span{
     border:solid var(--cyan);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none;
 }
 select,button,summary{cursor:pointer;touch-action:manipulation}
-select,.pct button,.plain{
+select,.pct button,.plain,.pct button.releasing::before{
     background:#000;
-    color:var(--ice);border:1px solid #5b9be0;border-radius:8px;
+    color:var(--ice);border:1px solid #75b9ff;border-radius:8px;
     box-shadow:inset 0 1px 1px #9adeff29,0 4px 14px #0006;
 }
 select{
@@ -107,7 +121,7 @@ select:hover,.plain:hover,.pct button:hover{border-color:var(--cyan)}
 fieldset{padding:0;margin:6cqw 0 0;border:none;min-inline-size:0}
 .legend{display:flex;justify-content:space-between;align-items:center;margin-bottom:6.8cqw}
 q{
-    opacity:0;color:#c5faff;font:italic 500 3.5cqw/1.2 var(--face);letter-spacing:.025em;
+    opacity:0;color:#ebfeff;font:italic 500 3.5cqw/1.2 var(--face);letter-spacing:.025em;
     text-transform:none;transition:opacity .2s;
     -webkit-text-stroke:.12em #031332;paint-order:stroke fill;
     text-shadow:0 1px 2px #000,0 0 4px #000,0 0 7px #000;
@@ -116,19 +130,31 @@ q{
 .pct{grid-template-columns:repeat(4,1fr);gap:2.4cqw}
 .pct button{
     position:relative;height:max(46px,14cqw);padding:0;font:600 8.1cqw/1 var(--face);
-    color:#cce5ff;transition:border-color .15s,box-shadow .15s;
+    color:var(--ice);transition:border-color .15s,box-shadow .15s;
 }
 .pct small{font-size:.57em;margin-left:.45cqw;font-weight:500}
 .pct [aria-pressed=true]{
     color:white;border-color:#93f9ff;background:radial-gradient(ellipse at 50% 120%,#008ec0,#113975 68%,#0c2d59);
     box-shadow:inset 0 0 13px #27cbff66,0 0 13px #00bfff66;
 }
-.has-sphere .pct button[aria-pressed=true]{
+.has-sphere .pct button[aria-pressed=true],.pct button.releasing{
     background:transparent;border-color:transparent;box-shadow:none;color:white;transition:none;
     -webkit-text-stroke:.16em #031332;paint-order:stroke fill;font-weight:700;
     text-shadow:0 2px 6px #000;
 }
-.has-sphere .pct button[aria-pressed=true] small{-webkit-text-stroke-width:.19em;font-weight:600}
+.has-sphere .pct button[aria-pressed=true] small,.pct button.releasing small{-webkit-text-stroke-width:.19em;font-weight:600}
+.pct button.releasing::before{
+    content:"";position:absolute;inset:-1px;pointer-events:none;
+    mask-image:radial-gradient(circle,transparent var(--opening),black calc(var(--opening) + 6px));
+}
+.pct button.releasing span{position:relative}
+/* Keep the selected value unmistakable after the charge cuts out. */
+[data-l="150"] .pct button{transition:none}
+[data-l="150"] .pct button[aria-pressed=true]{
+    color:#061730;font-weight:700;border-color:#efffff;
+    background:linear-gradient(165deg,#fff 1%,#cef8ff 43%,#70d6ff);
+    box-shadow:inset 0 -2px 0 #3994d7,0 3px 9px #000a;
+}
 .pct button:active{scale:.96}
 :is(select,button,summary,input):focus-visible{outline:2px solid white;outline-offset:4px}
 .board,.adv{
@@ -149,12 +175,12 @@ thead{
     background:#000;text-transform:uppercase;
     font-size:3.25cqw;letter-spacing:.075em;
 }
-thead th{padding:3.55cqw 0;color:#c8deff;white-space:nowrap;border-bottom:1px solid #6fc8ff}
+thead th{padding:3.55cqw 0;color:var(--ice);white-space:nowrap;border-bottom:1px solid #6fc8ff}
 th:first-child{text-align:left;width:28%;padding-left:3.7cqw}
 .o{color:var(--violet)}
-.n{color:#f0f5ff}
+.n{color:var(--ice)}
 .b,output{color:var(--cyan)}
-tbody th{font-size:4.35cqw;color:#dfedff}
+tbody th{font-size:4.35cqw;color:var(--ice)}
 td{text-align:center;height:10.65cqw;white-space:nowrap}
 tbody tr+tr:not(.in)>*{border-top:1px solid var(--line)}
 tr:is(.top,.mid,.end) td{height:7.6cqw}
@@ -162,11 +188,11 @@ tr.top>*{padding-top:1.6cqw}tr.end>*{padding-bottom:1.6cqw}
 .up{display:inline-block;width:12cqw}
 th small{font:600 2.95cqw/1 var(--face);letter-spacing:.06em;color:var(--mist)}
 .under{display:block;margin-top:.9cqw}
-.sh{font-size:.85em;opacity:.9}
+.sh{font-size:.85em;opacity:.96}
 .cut{display:inline-block;height:.8em;width:1px;background:currentColor;opacity:.5;transform:skew(-17deg);margin:0 .13em -.035em}
 .where{
     display:flex;align-items:center;gap:2.4cqw;font-size:clamp(12px,3.5cqw,17px);padding:2.9cqw 3.7cqw;
-    border-top:1px solid #418bc2;margin:0;background:#000;color:#c2d9f5;
+    border-top:1px solid #418bc2;margin:0;background:#000;color:#e7f3ff;
 }
 .where:before{content:"";width:1.35cqw;height:1.35cqw;flex:none;transform:rotate(45deg);background:#85faff;box-shadow:0 0 9px #00bdff}
 .busy td{opacity:.4}
@@ -174,7 +200,7 @@ th small{font:600 2.95cqw/1 var(--face);letter-spacing:.06em;color:var(--mist)}
 details{margin-top:10px}
 summary{
     list-style:none;display:flex;align-items:center;gap:9px;width:max-content;margin:auto;padding:12px 16px;
-    font:600 clamp(14px,3.65cqw,18px)/1.4 var(--face);color:#d9eaff;letter-spacing:.035em;
+    font:600 clamp(14px,3.65cqw,18px)/1.4 var(--face);color:var(--ice);letter-spacing:.035em;
     text-shadow:0 1px 3px #000,0 0 7px #000;
 }
 summary svg{width:1em;fill:none;stroke:var(--cyan);stroke-width:1.7}
@@ -189,6 +215,31 @@ input[type=range]{width:100%;display:block;height:30px}
 .check{display:flex;gap:8px;align-items:center}
 .check input{width:20px;height:20px}
 .plain{font:inherit;padding:12px}
+/* Use the center of each band of the UI gain map. Keep native controls,
+   the selected aura numeral and the dark 150% label on solid fills. */
+@media (dynamic-range:high) and (forced-colors:none){
+    @supports (background-clip:text){
+        .picks label>span,.legend>span,summary span{
+            text-shadow:none;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 4px #000);
+        }
+        .picks label>span,.legend>span,summary span,.pick-name,
+        .pct button[aria-pressed=false]:not(.releasing)>span,
+        th[scope],td [data-id],.adv :is(.o,.n,.b,output){
+            background:var(--ice) url(ui-ink.jpg) center 5.56% / 100% 400% no-repeat;
+            background-clip:text;color:transparent;
+        }
+        th.o,td.o [data-id],.adv .o{background-position-y:50%;background-color:var(--violet)}
+        th.b,td.b [data-id],.adv :is(.b,output){background-position-y:94.44%;background-color:var(--cyan)}
+        h1 span{
+            background:linear-gradient(transparent 46%,#62baff7a),white url(ui-ink.jpg) center 5.56% / 100% 400% no-repeat;
+            background-clip:text;
+        }
+        h1 span+span{
+            background:linear-gradient(transparent 16%,#19dcff91),white url(ui-ink.jpg) center 5.56% / 100% 400% no-repeat;
+            background-clip:text;
+        }
+    }
+}
 /* Short screens (a phone turned sideways): keep the percent buttons and the whole table on one screen */
 @media(max-height:600px){
     main{padding-top:12px;padding-bottom:12px}

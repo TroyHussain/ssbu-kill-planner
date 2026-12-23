@@ -12,14 +12,14 @@
     <link rel="apple-touch-icon" href="crest-180.png" />
     <link rel="icon" href="crest-180.png" type="image/png" />
     <meta name="theme-color" content="#000000" />
-    <link rel="stylesheet" href="style.css?v=5a199e39c6">
+    <link rel="stylesheet" href="style.css?v=3d77c0b9b6">
 </head>
 <body id="app" data-settings-key="ceruledgetrapping.v2.settings" data-open-percent="50" data-hide-over="150">
-<!-- Back to front: the HDR photo, the aura, then the mountains' pure black with a hole around the sphere -->
+<!-- Keep the broad halo behind the mountains and the moving strokes in front. -->
 <div class="sky" aria-hidden="true"><img src="aurora-hdr.jpg" alt=""></div>
 <div class="halo" aria-hidden="true" hidden></div>
-<canvas id="aura" aria-hidden="true"></canvas>
 <img class="ink" src="aurora-black.png" alt="" aria-hidden="true">
+<canvas id="aura" aria-hidden="true"></canvas>
 
 <main>
   <div class="controls">
@@ -38,8 +38,8 @@
       </div>
     </header>
     <div class="picks">
-        <label for="opp">Opponent<div class="field"><span class="portrait"><img id="portrait" alt=""></span><select id="opp"></select></div></label>
-        <label for="stage">Stage<div class="field"><svg id="arena" viewBox="0 0 64 50" aria-hidden="true"></svg><select id="stage"></select></div></label>
+        <label for="opp"><span>Opponent</span><div class="field"><span class="portrait"><img id="portrait" alt=""></span><select id="opp"></select></div></label>
+        <label for="stage"><span>Stage</span><div class="field"><svg id="arena" viewBox="0 0 64 50" aria-hidden="true"></svg><select id="stage"></select></div></label>
     </div>
 
     <fieldset>
@@ -64,7 +64,7 @@
     </section>
 
     <details id="adv">
-        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h6m4 0h10M2 17h10m4 0h6"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg>Advanced settings</summary>
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h6m4 0h10M2 17h10m4 0h6"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg><span>Advanced settings</span></summary>
         <div class="adv">
             <label for="dist">Opponent's distance from the ledge: <output id="dOut" for="dist"></output><input id="dist" type="range" min="0" max="80" step="1" /></label>
             <label for="stock">Stocks<div class="field"><select id="stock">
@@ -83,18 +83,19 @@
   </div>
 </main>
 
-<script src="../js/formulas.js?v=5a199e39c6"></script>
-<script src="../js/knockback.js?v=5a199e39c6"></script>
-<script src="../js/killplanner-data.js?v=5a199e39c6"></script>
-<script src="../js/killplanner-core.js?v=5a199e39c6"></script>
-<script src="../js/ceruledgetrapping-core.js?v=5a199e39c6"></script>
-<script src="../js/ceruledgetrapping-table.js?v=5a199e39c6"></script>
-<script src="vortex.js?v=5a199e39c6"></script>
-<script src="flames.js?v=5a199e39c6"></script>
-<script src="lightning.js?v=5a199e39c6"></script>
-<script src="wind.js?v=5a199e39c6"></script>
-<script src="charge.js?v=5a199e39c6"></script>
-<script src="../js/ceruledgetrapping.js?v=5a199e39c6"></script>
-<script src="app.js?v=5a199e39c6"></script>
+<script src="../js/formulas.js?v=3d77c0b9b6"></script>
+<script src="../js/knockback.js?v=3d77c0b9b6"></script>
+<script src="../js/killplanner-data.js?v=3d77c0b9b6"></script>
+<script src="../js/killplanner-core.js?v=3d77c0b9b6"></script>
+<script src="../js/ceruledgetrapping-core.js?v=3d77c0b9b6"></script>
+<script src="../js/ceruledgetrapping-table.js?v=3d77c0b9b6"></script>
+<script src="vortex.js?v=3d77c0b9b6"></script>
+<script src="flames.js?v=3d77c0b9b6"></script>
+<script src="lightning.js?v=3d77c0b9b6"></script>
+<script src="wind.js?v=3d77c0b9b6"></script>
+<script src="accents.js?v=3d77c0b9b6"></script>
+<script src="charge.js?v=3d77c0b9b6"></script>
+<script src="../js/ceruledgetrapping.js?v=3d77c0b9b6"></script>
+<script src="app.js?v=3d77c0b9b6"></script>
 </body>
 </html>

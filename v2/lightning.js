@@ -1,6 +1,6 @@
 // Short discharges rooted at the rim. t and attack are in seconds.
 // The same arc bends, extends and breaks apart throughout its lifetime.
-function drawAuraLightning(ctx, t, r, attack) {
+function drawAuraLightning(ctx, t, r, attack, accents, release) {
     const { sin, cos, PI, floor, min, max } = Math;
     const smooth = v => {
         const u = min(1, max(0, v));
@@ -8,8 +8,8 @@ function drawAuraLightning(ctx, t, r, attack) {
     };
     const spacing = .101;
     const clock = t + .07;
-    const newest = floor(clock / spacing);
-    // Favor the open space above and to the left of the 150% button.
+    const newest = floor((clock-release) / spacing);
+    // Favor the open space above and to the left of the 100% button.
     const bearings = [3.51, 2.84, 4.29, 3.66, 5.15, 2.71, 1.96, 3.46, 4.8];
     const blur = ctx.getTransform().a * r;
     ctx.save();
@@ -66,14 +66,22 @@ function drawAuraLightning(ctx, t, r, attack) {
             ctx.fillStyle = color;
             ctx.fill();
         }
-        ctx.shadowColor = '#9e24ff';
+        ctx.shadowColor = '#5b0aff';
         ctx.shadowBlur = blur * .26;
-        ribbon(1.65, '#962bff85');
-        ctx.shadowColor = '#ef62ff';
+        ribbon(1.82, '#5a12e6ce');
+        ctx.shadowColor = '#d54aff';
         ctx.shadowBlur = blur * .11;
-        ribbon(1, '#df62ffec');
+        ribbon(1.14, '#d560fffe');
         ctx.shadowBlur = 0;
-        ribbon(.42, '#ffc3fa');
+        ribbon(.58, '#ffd7ff');
+        const core=[];
+        for(const side of [-1,1]){
+            for(let i=0;i<points.length;i++){
+                const p=points[side<0 ? i : points.length-1-i];
+                core.push(p.x,p.y+side*.44*p.width*ctx.globalAlpha);
+            }
+        }
+        accents.polygon(ctx,'arc',core);
         ctx.restore();
     }
     ctx.restore();
