@@ -7,6 +7,9 @@
 	const PERCENTS = [0, 50, 100, 150];
 	const KEY = document.body.dataset.settingsKey || 'ceruledgetrapping.settings';
 
+	// V2 drops moves that need more than this (the opponent's percent) to kill; 0 shows every move
+	const HIDE_OVER = Number(document.body.dataset.hideOver) || 0;
+
 	// V2 starts each session at its opening percent. V1 remembers the last pick.
 	const opening = Number(document.body.dataset.openPercent);
 	const rememberPercent = !PERCENTS.includes(opening);
@@ -57,12 +60,28 @@
 	const cells = [];   // { id, mode, el, shown }
 	function buildTable() {
 		$id('rows').innerHTML = Ceru.ROWS.map(r => {
-			const g = r.group, name = g && g !== 'top' ? `<span class="up"><span class="vh">${r.move}</span></span>` : g ? `<span class="up">${r.move}</span>` : r.move;
+			const g = r.group, name = g ? `<span class="up"><span class="${g === 'top' ? '' : 'vh'}">${r.move}</span></span>` : r.move;
 			const hop = r.hop ? `<small class="${g ? '' : 'under'}" aria-hidden="true">${r.hop}</small>` : '';
 			const cell = m => r.ids.map((id, i) => `${i ? '<i class="cut"></i>' : ''}${r.says ? `<span class="vh">${r.says[i]} </span>` : ''}<span class="${i ? 'sh' : 'main'}" data-id="${id}" data-m="${m}"></span>`).join('');
-			return `<tr class="${g || ''}${g && g !== 'top' ? ' in' : ''}"><th scope="row">${name}${hop}</th>${Ceru.MODES.map(m => `<td class="${m}">${cell(m)}</td>`).join('')}</tr>`;
-		}).join('');
-		$id('rows').querySelectorAll('[data-id]').forEach(el => cells.push({ id: el.dataset.id, mode: el.dataset.m, el, shown: null }));
+			return `<tr class="${g || ''}${g && g !== 'top' ? ' in' : ''}" data-group="${g ? 1 : ''}"><th scope="row">${name}${hop}</th>${Ceru.MODES.map(m => `<td class="${m}">${cell(m)}</td>`).join('')}</tr>`;
+		}).join('') + (HIDE_OVER ? `<tr class="none" hidden><td colspan="4" style="color:var(--mist);font-size:4cqw">Nothing kills by ${HIDE_OVER}%</td></tr>` : '');
+		$id('rows').querySelectorAll('[data-id]').forEach(el => cells.push({ id: el.dataset.id, mode: el.dataset.m, el, row: el.closest('tr'), shown: null }));
+	}
+	// Hides the moves with no number at or under HIDE_OVER, and re-forms the Upair group around what's left
+	function hideRows(goal) {
+		if (!HIDE_OVER) return false;
+		const keep = new Set(cells.filter((c, i) => goal[i] !== null && goal[i] <= HIDE_OVER).map(c => c.row));
+		const rows = [...$id('rows').querySelectorAll('tr:not(.none)')];
+		rows.forEach(tr => { tr.hidden = !keep.has(tr); });
+		const group = rows.filter(tr => tr.dataset.group && !tr.hidden);
+		group.forEach((tr, i) => {
+			const last = i === group.length - 1;
+			tr.classList.toggle('top', !i); tr.classList.toggle('mid', i > 0 && !last);
+			tr.classList.toggle('end', last); tr.classList.toggle('in', i > 0);
+			tr.querySelector('.up > span').classList.toggle('vh', i > 0);
+		});
+		$id('rows').querySelector('.none').hidden = keep.size > 0;
+		return keep.size < rows.length;
 	}
 	let roll = 0, settle = 0;
 	function render(animate) {
@@ -73,6 +92,7 @@
 		if (!get) { compute(); return; }
 		turn++;
 		const goal = cells.map(c => { const p = Ceru.percent(c.id, state.L, get(Ceru.variant(c.id).combo, c.mode), weight, state.stock); return p === null ? null : Math.ceil(p - 1e-6); });
+		if (hideRows(goal)) $id('where').textContent += ` · over ${HIDE_OVER}% hidden`;
 		const from = cells.map(c => c.shown);
 		const put = (c, v) => { c.shown = v; c.el.textContent = v === null ? '–' : v; c.el.classList.toggle('never', v === null); };
 		cancelAnimationFrame(roll); clearTimeout(settle);

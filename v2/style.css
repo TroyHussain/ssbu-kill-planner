@@ -86,7 +86,7 @@ h1 span+span{
     border:solid var(--cyan);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none;
 }
 select,button,summary{cursor:pointer;touch-action:manipulation}
-select,.pct button,.plain,.pct button.releasing::before{
+select,.pct button,.plain{
     background:#000;
     color:var(--ice);border:1px solid #5b9be0;border-radius:8px;
     box-shadow:inset 0 1px 1px #9adeff29,0 4px 14px #0006;
@@ -123,24 +123,12 @@ q{
     color:white;border-color:#93f9ff;background:radial-gradient(ellipse at 50% 120%,#008ec0,#113975 68%,#0c2d59);
     box-shadow:inset 0 0 13px #27cbff66,0 0 13px #00bfff66;
 }
-.has-sphere .pct button[aria-pressed=true],.pct button.releasing{
+.has-sphere .pct button[aria-pressed=true]{
     background:transparent;border-color:transparent;box-shadow:none;color:white;transition:none;
     -webkit-text-stroke:.16em #031332;paint-order:stroke fill;font-weight:700;
     text-shadow:0 2px 6px #000;
 }
-.has-sphere .pct button[aria-pressed=true] small,.pct button.releasing small{-webkit-text-stroke-width:.19em;font-weight:600}
-.pct button.releasing::before{
-    content:"";position:absolute;inset:-1px;pointer-events:none;
-    mask-image:radial-gradient(circle,transparent var(--opening),black calc(var(--opening) + 6px));
-}
-.pct button.releasing span{position:relative}
-/* Keep the selected value unmistakable after the charge cuts out. */
-[data-l="150"] .pct button{transition:none}
-[data-l="150"] .pct button[aria-pressed=true]{
-    color:#061730;font-weight:700;border-color:#efffff;
-    background:linear-gradient(165deg,#fff 1%,#cef8ff 43%,#70d6ff);
-    box-shadow:inset 0 -2px 0 #3994d7,0 3px 9px #000a;
-}
+.has-sphere .pct button[aria-pressed=true] small{-webkit-text-stroke-width:.19em;font-weight:600}
 .pct button:active{scale:.96}
 :is(select,button,summary,input):focus-visible{outline:2px solid white;outline-offset:4px}
 .board,.adv{

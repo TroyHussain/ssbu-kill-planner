@@ -1,5 +1,4 @@
 // V2 renderer for the calculator's level / enabled / step interface.
-// A shield cancel collapses at the old button while 150% is already selected.
 // Use the factory name expected by the shared UI, including cached V1 clients.
 window.AuraSmoke = function AuraSphere(canvas, {source}) {
     const ctx = canvas.getContext('2d');
@@ -12,15 +11,13 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     const flames = createAuraFlames();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const {sin,cos,PI,pow,min,max} = Math, tau = 2*PI;
-    // The first three buttons charge. The last one ends the charge.
-    const CANCEL_LEVEL=3, CANCEL_SECONDS=10/60;
-    const buttons=document.querySelectorAll('#pct button');
+    // One tier per button; 100% and 150% add the gold corona, flames and lightning.
     const tiers = [
         { radius:.34, power:1/3, spin:1.05, rate:.52, rim:.13, gold:0 },
         { radius:.515, power:2/3, spin:1.8, rate:.77, rim:.26, gold:0 },
-        { radius:.59, power:1, spin:2.55, rate:1, rim:.39, gold:.86 }
+        { radius:.59, power:1, spin:2.55, rate:1, rim:.39, gold:.86 },
+        { radius:.64, power:1.15, spin:3.2, rate:1.25, rim:.48, gold:1.1 }
     ];
-    let closing=null;
     let w, h, dpr, level=-1, enabled=true, raf=0, last=0, elapsed=0, attack=1;
     const frac = x => x-Math.floor(x);
     const rand = seed => frac(sin(seed*54.46+4.1)*43972.45);
@@ -107,25 +104,16 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
 
     function draw() {
         ctx.clearRect(0,0,w,h);
-        const rect=closing ? closing.button.getBoundingClientRect() : source();
+        const rect=source();
         const x=rect.left+rect.width/2, y=rect.top+rect.height/2;
-        const index=closing ? closing.from : level;
-        const tier=tiers[index], full=index===2, t=elapsed;
-        // Reel in the outer strokes first. The core holds its size for two
-        // frames, then pinches down to a point at its original center.
-        const u=closing ? closing.age/CANCEL_SECONDS : 0;
-        const pinch=max(0,(u-.2)/.8);
-        const scale=1-pinch*pinch*(3-2*pinch);
-        const pull=(1-u)**2;
+        const tier=tiers[level], full=level>=2, t=elapsed;
         const charge=min(1,attack/.29);
         const snap=sin(PI*charge)*sin(PI*(charge-.38));
         const radius=rect.width*tier.radius;
         // The mountains' black lies over the aura except right around the sphere. Ignores the
         // breathing and the flare, so the mask only changes when the sphere moves or resizes.
-        hole(x,y,radius*1.6*scale);
-        const r=radius*(1+.012*sin(17*t)+.21*snap)*scale;
-        // Close the old button face around the shrinking orb.
-        if(closing) closing.button.style.setProperty('--opening', rect.width*.7*scale+'px');
+        hole(x,y,radius*1.6);
+        const r=radius*(1+.012*sin(17*t)+.21*snap);
         const flare=sin(PI*charge)**4;
         ctx.save();
         ctx.translate(x,y);
@@ -137,16 +125,15 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
             glow(3.8*r,[[0,'#fff'],[.23,'#ecffff'],[.45,'#57e9ff91'],[1,'#0791ff00']]);
             ctx.globalAlpha=1;
         }
-        ctx.globalAlpha=1-u;
-        if(index>=1) drawAuraWind(ctx,attack,radius*pull,full,max(w,h));
+        if(level>=1) drawAuraWind(ctx,attack,radius,full,max(w,h));
         if(full) {
-            flames(ctx,t,r*pull,attack);
-            drawAuraLightning(ctx,t,r*pull,attack);
+            flames(ctx,t,r,attack);
+            drawAuraLightning(ctx,t,r,attack);
         }
         ctx.globalAlpha=1;
         glow(r*1.82,[[0,'#008fff'],[.51,'#e5ffff'],[.57,'#6ffaff'],[.67,'#08c5ffa1'],[1,'#1562ff00']]);
-        if(full) corona(r,t,true,tier.gold*(1+.4*snap)*pull,tier.rate);
-        corona(r,t,false,tier.rim*(1+.5*snap)*pull,tier.rate);
+        if(full) corona(r,t,true,tier.gold*(1+.4*snap),tier.rate);
+        corona(r,t,false,tier.rim*(1+.5*snap),tier.rate);
         if(!core?.draw(x,y,r,t,tier.power,tier.spin)) fallback(r,t,tier);
         ctx.restore();
     }
@@ -156,12 +143,6 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
             Math.round(r)+'px,#000 '+Math.round(r*1.2)+'px)' : '';
         if(mask!==cut) ink.style.maskImage=cut=mask;
     }
-    function endCancel(){
-        if(!closing) return;
-        closing.button.classList.remove('releasing');
-        closing.button.style.removeProperty('--opening');
-        closing=null;
-    }
     function clear(){
         ctx.clearRect(0,0,w,h);
         core?.hide();
@@ -169,17 +150,8 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         hole(0,0,0);
     }
     function advance(dt){
-        if(closing){
-            closing.age+=dt;
-            if(closing.age>=CANCEL_SECONDS){
-                endCancel();
-                clear();
-                return;
-            }
-        }
         elapsed+=dt;
-        // Don't start fresh gusts or restart a tap flare during a cancel.
-        if(!closing) attack+=dt;
+        attack+=dt;
         draw();
     }
     function tick(now) {
@@ -187,16 +159,15 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         // Avoid redrawing a full-size background at 120 Hz for the idle orb.
         if(dt>=(level===0 && attack>.32 ? 1/32 : 1/125)) {
             last=now;
-            advance(closing ? dt : min(dt,.065));
+            advance(min(dt,.065));
         }
-        if(level!==CANCEL_LEVEL || closing) raf=requestAnimationFrame(tick);
+        raf=requestAnimationFrame(tick);
     }
     function refresh(){
         cancelAnimationFrame(raf);
-        if(!enabled || reduced.matches || document.hidden) endCancel();
-        const active=enabled && level>=0 && level!==CANCEL_LEVEL;
+        const active=enabled && level>=0;
         document.body.classList.toggle('has-sphere',active);
-        if((!active && !closing) || document.hidden) {
+        if(!active || document.hidden) {
             clear();
             return;
         }
@@ -228,23 +199,15 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     resize();
     return {
         ok:true,
-        get staticOnly(){return level===CANCEL_LEVEL;},
         level(n,burst){
-            if(burst && n===CANCEL_LEVEL && level===n) return;
-            endCancel();
-            if(n===CANCEL_LEVEL && burst && enabled && !reduced.matches && tiers[level]){
-                closing={from:level,button:buttons[level],age:0};
-                closing.button.classList.add('releasing');
-            }else{
-                attack=burst?0:1;
-            }
+            attack=burst?0:1;
             level=n;
             refresh();
         },
         enabled(value){enabled=value;refresh();},
         step(frames){
             cancelAnimationFrame(raf);
-            if(enabled && (tiers[level] || closing)) advance(frames/60);
+            if(enabled && tiers[level]) advance(frames/60);
         }
     };
 };
