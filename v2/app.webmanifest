@@ -1,0 +1,21 @@
+{
+  "name": "CeruLedgetrapping V2",
+  "short_name": "CeruLedge V2",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#03091a",
+  "theme_color": "#03091a",
+  "icons": [
+    {
+      "src": "crest-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "crest-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

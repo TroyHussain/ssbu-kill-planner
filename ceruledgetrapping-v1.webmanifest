@@ -1,0 +1,13 @@
+{
+  "name": "CeruLedgetrapping V1",
+  "short_name": "CeruLedge V1",
+  "start_url": "ceruledgetrapping-v1.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0a22",
+  "theme_color": "#0c0a22",
+  "icons": [
+    { "src": "img/ceruledgetrapping-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "img/ceruledgetrapping-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

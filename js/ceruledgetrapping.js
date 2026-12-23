@@ -5,13 +5,16 @@
 	'use strict';
 	const Ceru = CeruCore, $id = id => document.getElementById(id);
 	const PERCENTS = [0, 50, 100, 150];
-	const KEY = 'ceruledgetrapping.settings';
+	const KEY = document.body.dataset.settingsKey || 'ceruledgetrapping.settings';
 
 	// Remembered: opponent, stage, percent, smoke. Distance and stocks go back to the defaults on every open, so a
 	// setting left over from last week can't quietly change the numbers.
 	const state = { opp: 'Joker', stage: 'Final Destination', L: 0, fx: true, d: Ceru.DEFAULT_D, stock: '0' };
 	try {
-		const s = JSON.parse(localStorage.getItem(KEY)) || {};
+		// Seed the upgraded app from V1 once, keeping both versions independent.
+		const legacy = document.body.dataset.legacyKey;
+		const saved = localStorage.getItem(KEY) ?? (legacy && localStorage.getItem(legacy));
+		const s = saved ? JSON.parse(saved) : {};
 		if (KPCore.character(s.opp)) state.opp = s.opp;
 		if (KP_DATA.stages[s.stage]) state.stage = s.stage;
 		if (PERCENTS.includes(s.L)) state.L = s.L;

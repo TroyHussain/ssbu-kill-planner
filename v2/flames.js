@@ -1,0 +1,94 @@
+// At full charge, tongues of plasma tear away from the rim. Bake a short
+// sequence of distorted density fields once so each burst is just a blit.
+function createAuraFlames() {
+    const size = 64, frames = 36;
+    const {sin, cos, floor, min, max} = Math;
+    let atlas;
+    function bake() {
+        const sheet = document.createElement('canvas');
+        sheet.width = size * frames;
+        sheet.height = size;
+        const ctx = sheet.getContext('2d');
+        const pixels = ctx.createImageData(sheet.width, size);
+
+        // A tile of turbulence shared by the moving flame front and its curls.
+        const tile = new Float32Array(128 * 128);
+        let seed = 2831;
+        for (let i = 0; i < tile.length; i++) {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            tile[i] = seed / 4294967296 - .5;
+        }
+        function sample(x,y) {
+            const i = floor(x), j = floor(y);
+            const left = i & 127, right = (i+1) & 127;
+            const top = (j & 127) * 128, bottom = ((j+1) & 127) * 128;
+            const u = x-i, v = y-j;
+            return (tile[top+left]*(1-u) + tile[top+right]*u)*(1-v)
+                 + (tile[bottom+left]*(1-u) + tile[bottom+right]*u)*v;
+        }
+        for (let frame = 0; frame < frames; frame++) {
+            const age = frame / (frames-1);
+            for (let j = 0; j < size; j++) {
+                const y = 2*j/size-1;
+                for (let i = 0; i < size; i++) {
+                    const x = 2*i/size-1, d = x*x + y*y;
+                    if (d >= 1) continue;
+                    const u = 4*x, v = 4*y + 6*age;
+                    const dx = sample(u+34, v+21);
+                    const dy = sample(u+12, v+49);
+                    // Shear the contour as it rises, opening gaps as it cools.
+                    const swirl = sample(u+dx*1.9, v+dy*1.9-age*3)
+                                + .53*sample(2*u+dy,2*v+dx)
+                                + .22*sample(4*u,4*v);
+                    const heat = max(0, 1 - 1.9*d - age*1.02 + swirl*.91);
+                    const pos = 4*(j*sheet.width + frame*size + i);
+                    pixels.data[pos]   = 19 + max(0,heat-.48)*245;
+                    pixels.data[pos+1] = 45 + heat*229;
+                    pixels.data[pos+2] = 255;
+                    pixels.data[pos+3] = min(1,3*(1-d)) * min(255,heat*510 + 75*(1-d)*(1-age));
+                }
+            }
+        }
+        ctx.putImageData(pixels,0,0);
+        return sheet;
+    }
+
+    return function drawFlames(ctx,t,r,attack) {
+        if (!atlas) atlas = bake();
+        // Deterministic birth times keep the reduced-motion pose reproducible.
+        const time = t * 9.6;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const strength = ctx.globalAlpha;
+        for (let i = 0; i < 5; i++) {
+            const id = floor(time)-i;
+            const a = (time-id)/5;
+            if (attack < a*5/9.6) continue;
+            // Some tongues peel along the open channel between the
+            // selectors and the buttons before they rise past the controls.
+            const sweep = id%3 === 0;
+            const side = sweep || id%2 === 0 ? -1 : 1;
+            const lean = .55 + .49*sin(id*3.79);
+            const x = sweep ? -.6 - 4.4*a : side*((.75 + a*2.65)*lean + a*.33*sin(a*9+id));
+            const y = sweep ? -.69 - .9*a - a*a*.86 + .13*sin(11*a+id) : -.58 - a*(3.66+.66*cos(id*6.92));
+            const width = r*(1.7+.32*sin(id*4.23)+.51*sin(a*Math.PI));
+            const frame = min(frames-1,floor(a*frames));
+            ctx.save();
+            ctx.translate(x*r,y*r);
+            ctx.rotate(sweep ? -1.13 : side*(lean*.69+.26*cos(id+a*8)));
+            ctx.scale(side,1);
+            ctx.globalAlpha = strength*min(1,8*a,5*(1-a))*.92;
+            ctx.drawImage(atlas,frame*size,0,size,size,-width*.5,-width*.65,width,width*1.3);
+            // A trailing tongue lingers near the source while the head
+            // rises. Its connection thins and disappears before the tip.
+            if (a < .64) {
+                const tail = min(frames-1,frame+5);
+                ctx.globalAlpha *= .8*(1-a/.64);
+                ctx.drawImage(atlas,tail*size,0,size,size,
+                    width*(-.35+.11*sin(id)),width*.06,width*.68,width*1.22);
+            }
+            ctx.restore();
+        }
+        ctx.restore();
+    };
+}

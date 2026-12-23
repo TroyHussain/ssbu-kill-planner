@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="sky" cx=".5" cy=".53" r=".65">
+      <stop stop-color="#117ab7"/><stop offset=".43" stop-color="#0a3575"/><stop offset=".76" stop-color="#041333"/><stop offset="1" stop-color="#020716"/>
+    </radialGradient>
+    <linearGradient id="crystal" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".46" stop-color="#74ffff"/><stop offset="1" stop-color="#2386ff"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H512V512H0Z"/>
+  <circle cx="256" cy="256" r="189" fill="none" stroke="#82eaff" stroke-width="2" opacity=".42"/>
+  <circle cx="256" cy="256" r="170" fill="none" stroke="#52caff" stroke-width="1" opacity=".6"/>
+  <path fill="url(#crystal)" d="M256 57 307 255 256 361 205 255ZM62 154 181 231 249 431 139 330ZM450 154 331 231 263 431 373 330Z"/>
+  <path fill="#1266c4" opacity=".7" d="M256 57 307 255 256 361 266 255ZM62 154 164 270 249 431 139 330ZM450 154 348 270 263 431 373 330Z"/>
+  <path fill="#f4ffff" d="M256 101 264 252 256 320 239 252ZM62 154 181 231 191 261ZM450 154 331 231 321 261Z"/>
+</svg>

@@ -4,10 +4,10 @@
   "start_url": "ceruledgetrapping.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0c0a22",
-  "theme_color": "#0c0a22",
+  "background_color": "#03091a",
+  "theme_color": "#03091a",
   "icons": [
-    { "src": "img/ceruledgetrapping-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "img/ceruledgetrapping-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "v2/crest-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "v2/crest-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
