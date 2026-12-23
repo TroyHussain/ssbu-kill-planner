@@ -22,8 +22,8 @@ var CeruCore = (function () {
 	const COMBOS = [...new Set(ROWS.flatMap(r => r.ids.map(id => variant(id).combo)))];
 	const CLASS_KEYS = [...new Set(COMBOS.map(c => c.split('@')[0]))];
 
-	// DI cases. 'o' DI out: stick held straight away from the stage during the launch, then nothing (as with no DI).
-	// 'n' no DI. 'b' optimal DI: best survival stick, then holding back toward the stage after hitstun.
+	// DI cases. 'o' DI out: stick held straight away from the stage during the launch.
+	// 'n' no DI. 'b' optimal DI: best survival stick.
 	const MODES = ['o', 'n', 'b'];
 	const OUT_STICK = Core.S1.find(s => s.y === 0 && s.x > 0);
 

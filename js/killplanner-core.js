@@ -12,7 +12,7 @@
 var KPCore = (function () {
 	'use strict';
 
-	const VERSION = 'core-8';   // bump when the physics or formula changes, so stored tables are recomputed
+	const VERSION = 'core-9';   // bump when the physics or formula changes, so stored tables are recomputed
 	const FRESH = 1.05, SH_MULT = 0.85, ONE_V_ONE = 1.2;
 	const KB_GRID = Array.from({ length: 231 }, (_, i) => 40 + 2 * i);
 
@@ -80,8 +80,8 @@ var KPCore = (function () {
 	// One free flight from (0,0): a lean copy of Distance's loop with no stage (same arithmetic and rounding,
 	// verified bit-identical). Returns the features Distance's KO check uses: furthest right, furthest left,
 	// highest, lowest, and highest point while still rising at launch speed >= 2.4.
-	// opts.whole: also follow the flight after hitstun ends, until the opponent stops moving out and up. The game
-	// KOs on the side and top blast zones at any time, but the calculator's KO check stops at the end of hitstun.
+	// opts.whole (not used by the pages, see MODEL): also follow the flight after hitstun ends, until the opponent
+	// stops moving out and up. By default the KO check stops at the end of hitstun, like the calculator's.
 	// The lowest and leftmost points stay hitstun-only: after hitstun, falling or drifting back toward the stage
 	// ends in a recovery or a landing, not a KO. opts.drift: after hitstun the opponent holds
 	// toward the stage (-x), accelerating by their air acceleration up to their air speed.
@@ -136,9 +136,11 @@ var KPCore = (function () {
 		}
 		return [xMax, xMin, yMax, yMin, y24];
 	}
-	// The two KO models: what the game does (momentum after hitstun counts) and the calculator's own check
-	const MODEL = { n: { whole: true, drift: false }, b: { whole: true, drift: true } };
+	// The KO rule the pages use, per DI mode: the calculator's own (a KO only counts during hitstun). core-8 also
+	// counted momentum after hitstun ({ whole: true }, plus { drift: true } for 'b'); the user's in-game tests
+	// (2026-12-23) found those sideways kill percents too low.
 	const ENGINE = { whole: false };
+	const MODEL = { n: ENGINE, b: ENGINE };
 
 	// Distance's KO test for a flight's features from start (x0, y0): side or bottom blast zone, above the top
 	// blast zone by 30, or above it while still rising at >= 2.4.

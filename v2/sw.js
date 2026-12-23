@@ -1,5 +1,5 @@
 // A separate scope and cache keep upgrades independent of the original planner.
-const cacheName = 'ceru-v2-15';
+const cacheName = 'ceru-v2-16';
 const assets = ['index.html','app.webmanifest','cinzel.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2','aurora.webp','style.css','app.js','charge.js','wind.js','vortex.js','lightning.js','flames.js',
     '../img/characters/lucario.png','crest-180.png','crest-512.png',
     ...['formulas','knockback','killplanner-data','killplanner-core','ceruledgetrapping-core',

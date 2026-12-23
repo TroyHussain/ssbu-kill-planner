@@ -50,7 +50,7 @@
 	const storeKey = (opp, stage) => [Core.VERSION, KP_DATA.hash, opp, stage].join('|');
 
 	// ---------- Physics caches ----------
-	// opponent -> { a: attributes, env: { class: { n: no-DI envelope, b: [envelope per S5 stick, with drift] } } }
+	// opponent -> { a: attributes, env: { class: { n: no-DI envelope, b: [envelope per S5 stick] } } }
 	const phys = new Map();
 	function physicsFor(opp) { if (!phys.has(opp)) phys.set(opp, { a: Core.character(opp), env: {} }); return phys.get(opp); }
 	const envReady = (opp, all) => { const env = physicsFor(opp).env; return Object.keys(CLASSES).every(ck => env[ck] && (all ? env[ck].b.length === S5.length && env[ck].b.every(Boolean) : env[ck].n)); };
