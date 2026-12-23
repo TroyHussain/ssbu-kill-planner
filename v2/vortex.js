@@ -1,3 +1,4 @@
+const assetBase = new URL('.', document.currentScript.src);
 // Only shade the small disc. The long wind trails and corona live on the
 // full-screen 2D layer beneath it, which also draws a core if WebGL is lost.
 function createVortex(underlay) {
@@ -133,14 +134,23 @@ function createVortex(underlay) {
     try { init(); } catch (err) { console.warn('Using 2D vortex',err); return null; }
     canvas.hidden=true;
     underlay.after(canvas);
-    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();canvas.hidden=true;});
+    // An HDR ring on the sphere's edge: a flat 3x-white picture that CSS masks into the ring
+    const rim = document.createElement('img');
+    rim.className = 'sphere-rim';
+    rim.alt = '';
+    rim.src = new URL('aura-white.jpg', assetBase).href;
+    rim.hidden = true;
+    canvas.after(rim);
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();canvas.hidden=rim.hidden=true;});
     canvas.addEventListener('webglcontextrestored',init);
     return {
-        hide(){ canvas.hidden=true; },
+        hide(){ canvas.hidden=rim.hidden=true; },
         draw(x,y,r,t,strength,turns) {
             if (gl.isContextLost()) return false;
-            canvas.hidden=false;
-            canvas.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+2*r/canvas.width+')';
+            canvas.hidden=rim.hidden=false;
+            const at='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale(';
+            canvas.style.transform=at+2*r/canvas.width+')';
+            rim.style.transform=at+r/95+')';   // the ring sits 95px out in the unscaled element
             gl.uniform1f(time,t);
             gl.uniform1f(power,strength);
             gl.uniform1f(spin,turns);

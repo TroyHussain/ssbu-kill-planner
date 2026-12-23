@@ -5,6 +5,10 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return {ok:false,level(){},enabled(){},step(){}};
     const core = createVortex(canvas);
+    // Stand-ins keep the aura running on a page that lacks these layers (an old cached copy)
+    const halo = document.querySelector('.halo') || document.createElement('div');
+    const ink = document.querySelector('.ink') || document.createElement('img');
+    let cut = '';
     const flames = createAuraFlames();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const {sin,cos,PI,pow,min,max} = Math, tau = 2*PI;
@@ -12,9 +16,9 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     const CANCEL_LEVEL=3, CANCEL_SECONDS=10/60;
     const buttons=document.querySelectorAll('#pct button');
     const tiers = [
-        { radius:.34, power:1/3, spin:1.05, shade:.16, rate:.52, rim:.13, gold:0 },
-        { radius:.515, power:2/3, spin:1.8, shade:.50, rate:.77, rim:.26, gold:0 },
-        { radius:.59, power:1, spin:2.55, shade:.72, rate:1, rim:.39, gold:.86 }
+        { radius:.34, power:1/3, spin:1.05, rate:.52, rim:.13, gold:0 },
+        { radius:.515, power:2/3, spin:1.8, rate:.77, rim:.26, gold:0 },
+        { radius:.59, power:1, spin:2.55, rate:1, rim:.39, gold:.86 }
     ];
     let closing=null;
     let w, h, dpr, level=-1, enabled=true, raf=0, last=0, elapsed=0, attack=1;
@@ -116,18 +120,18 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         const charge=min(1,attack/.29);
         const snap=sin(PI*charge)*sin(PI*(charge-.38));
         const radius=rect.width*tier.radius;
+        // The mountains' black lies over the aura except right around the sphere. Ignores the
+        // breathing and the flare, so the mask only changes when the sphere moves or resizes.
+        hole(x,y,radius*1.6*scale);
         const r=radius*(1+.012*sin(17*t)+.21*snap)*scale;
         // Close the old button face around the shrinking orb.
         if(closing) closing.button.style.setProperty('--opening', rect.width*.7*scale+'px');
         const flare=sin(PI*charge)**4;
         ctx.save();
         ctx.translate(x,y);
-        // Dark adaptation radiates from the same point as the core.
-        const reach=Math.max(Math.hypot(max(x,w-x),max(y,h-y)),1);
-        ctx.globalAlpha=tier.shade*pull;
-        glow(reach,[[0,'#00165e'],[.47,'#020d2b'],[1,'#01051c']]);
-        ctx.globalAlpha=1;
-        glow(r*4.4,[[0,'#19fdff'],[.24,'#077effde'],[.54,'#0548f578'],[1,'#0011dd00']]);
+        // The soft halo is its own element, behind the mountains' black (see style.css).
+        halo.hidden=false;
+        halo.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+r*2.3/200+')';
         if (flare>.01) {
             ctx.globalAlpha=flare*.86;
             glow(3.8*r,[[0,'#fff'],[.23,'#ecffff'],[.45,'#57e9ff91'],[1,'#0791ff00']]);
@@ -147,6 +151,11 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         ctx.restore();
     }
 
+    function hole(x,y,r){
+        const mask=r ? 'radial-gradient(circle at '+Math.round(x)+'px '+Math.round(y)+'px,transparent '+
+            Math.round(r)+'px,#000 '+Math.round(r*1.2)+'px)' : '';
+        if(mask!==cut) ink.style.maskImage=cut=mask;
+    }
     function endCancel(){
         if(!closing) return;
         closing.button.classList.remove('releasing');
@@ -156,6 +165,8 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     function clear(){
         ctx.clearRect(0,0,w,h);
         core?.hide();
+        halo.hidden=true;
+        hole(0,0,0);
     }
     function advance(dt){
         if(closing){

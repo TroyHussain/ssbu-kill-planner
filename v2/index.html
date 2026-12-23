@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=1000, viewport-fit=cover" />
     <title>CeruLedgetrapping V2</title>
     <meta name="description" content="When Lucario's ledgetrapping moves kill, for any opponent and stage." />
     <link rel="manifest" href="app.webmanifest" />
@@ -11,12 +11,15 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="apple-touch-icon" href="crest-180.png" />
     <link rel="icon" href="crest-180.png" type="image/png" />
-    <meta name="theme-color" content="#03091a" />
-    <link rel="stylesheet" href="style.css">
+    <meta name="theme-color" content="#000000" />
+    <link rel="stylesheet" href="style.css?v=cb889e7240">
 </head>
 <body id="app" data-settings-key="ceruledgetrapping.v2.settings" data-open-percent="50">
-<div class="sky" aria-hidden="true"></div>
+<!-- Back to front: the HDR photo, the aura, then the mountains' pure black with a hole around the sphere -->
+<div class="sky" aria-hidden="true"><img src="aurora-hdr.jpg" alt=""></div>
+<div class="halo" aria-hidden="true" hidden></div>
 <canvas id="aura" aria-hidden="true"></canvas>
+<img class="ink" src="aurora-black.png" alt="" aria-hidden="true">
 
 <main>
   <div class="controls">
@@ -80,18 +83,18 @@
   </div>
 </main>
 
-<script src="../js/formulas.js"></script>
-<script src="../js/knockback.js"></script>
-<script src="../js/killplanner-data.js"></script>
-<script src="../js/killplanner-core.js"></script>
-<script src="../js/ceruledgetrapping-core.js"></script>
-<script src="../js/ceruledgetrapping-table.js"></script>
-<script src="vortex.js"></script>
-<script src="flames.js"></script>
-<script src="lightning.js"></script>
-<script src="wind.js"></script>
-<script src="charge.js"></script>
-<script src="../js/ceruledgetrapping.js"></script>
-<script src="app.js"></script>
+<script src="../js/formulas.js?v=cb889e7240"></script>
+<script src="../js/knockback.js?v=cb889e7240"></script>
+<script src="../js/killplanner-data.js?v=cb889e7240"></script>
+<script src="../js/killplanner-core.js?v=cb889e7240"></script>
+<script src="../js/ceruledgetrapping-core.js?v=cb889e7240"></script>
+<script src="../js/ceruledgetrapping-table.js?v=cb889e7240"></script>
+<script src="vortex.js?v=cb889e7240"></script>
+<script src="flames.js?v=cb889e7240"></script>
+<script src="lightning.js?v=cb889e7240"></script>
+<script src="wind.js?v=cb889e7240"></script>
+<script src="charge.js?v=cb889e7240"></script>
+<script src="../js/ceruledgetrapping.js?v=cb889e7240"></script>
+<script src="app.js?v=cb889e7240"></script>
 </body>
 </html>
