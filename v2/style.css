@@ -210,13 +210,14 @@ th:first-child{text-align:left;width:28%;padding-left:3.7cqw}
 .n{color:var(--ice)}
 .b,output{color:var(--cyan)}
 tbody th{font-size:4.35cqw;color:var(--ice)}
-td{text-align:center;height:10.65cqw;white-space:nowrap}
+/* Eleven rows fit on the screen: a short one gets slightly shorter rows. */
+td{text-align:center;height:min(10.65cqw,6.3svh);white-space:nowrap}
 tbody tr+tr:not(.in)>*{border-top:1px solid var(--line)}
-tr:is(.top,.mid,.end) td{height:7.6cqw}
+tr:is(.top,.mid,.end) td{height:min(7.6cqw,5svh)}
 tr.top>*{padding-top:1.6cqw}tr.end>*{padding-bottom:1.6cqw}
 .up{display:inline-block;width:12cqw}
 th small{font:600 2.95cqw/1 var(--face);letter-spacing:.06em;color:var(--mist)}
-.under{display:block;margin-top:.9cqw}
+.under{display:block;margin-top:min(.9cqw,.4svh)}
 .sh{font-size:.85em;opacity:.96}
 .cut{display:inline-block;height:.8em;width:1px;background:currentColor;opacity:.5;transform:skew(-17deg);margin:0 .13em -.035em}
 .where{
@@ -288,6 +289,7 @@ input[type=range]{width:100%;display:block;height:30px}
     .field{margin-top:6px}
     .picks label,.legend{font-size:max(11px,3.6cqw);letter-spacing:.09em}
     .pick-name{font-size:max(13px,4.35cqw)}
+    td{height:min(10.65cqw,max(30px,3.7svh))}
     .where{font-size:max(12px,3.6cqw)}
     details{margin-top:4px}
     summary{min-height:44px}
@@ -301,8 +303,8 @@ input[type=range]{width:100%;display:block;height:30px}
     .pick-name{font-size:max(12px,4.25cqw)}
     .field{margin-top:5px}
     thead th{padding-block:2.7cqw}
-    td{height:9.75cqw}
-    tr:is(.top,.mid,.end) td{height:6.95cqw}
+    td{height:min(9.75cqw,8svh)}
+    tr:is(.top,.mid,.end) td{height:min(6.95cqw,6.4svh)}
     .where{padding-block:2cqw}
     details{margin-top:0}
     summary{padding:8px 10px;min-height:44px}

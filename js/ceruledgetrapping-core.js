@@ -4,16 +4,17 @@
 var CeruCore = (function () {
 	'use strict';
 	const Core = KPCore;
-	const VERSION = 'ceru-2';        // bump when the moves, DI cases or default spot change, then rebuild the table
+	const VERSION = 'ceru-3';        // bump when the moves, DI cases or default spot change, then rebuild the table
 	const DEFAULT_D = 1;             // units from the ledge
 
 	const M = KP_DATA.lucario;
 	const { VARIANTS, CLASSES } = Core.makeSet(Core.VARIANTS.concat([
 		{ id: 'sphere', label: 'Aura Sphere (full charge)', move: M.sphere },
-		{ id: 'palm', label: 'Force Palm (grab)', move: M.palm, ahead: M.palm.ahead }
+		{ id: 'palm', label: 'Force Palm (grab)', move: M.palm, ahead: M.palm.ahead },
+		{ id: 'fsmash', label: 'Fsmash (uncharged)', move: M.fsmash }
 	]));
 	const variant = id => VARIANTS.find(v => v.id === id);
-	// Table rows, top to bottom. A row with two variants shows them as a pair (full hop / short hop).
+	// Table rows. V1 keeps this order; V2 sorts them by kill percent, except that `last` always closes the table. A row with two variants shows them as a pair (full hop / short hop).
 	const ROWS = [
 		{ move: 'Bair', hop: 'FH / SH', ids: ['bairFH', 'bairSH'], says: ['full hop', 'short hop'] },
 		{ move: 'Upair', hop: 'SH', ids: ['uairSH'], says: ['short hop'], group: 'top' },
@@ -24,7 +25,8 @@ var CeruCore = (function () {
 		{ move: 'Dair', hop: 'FH / SH', ids: ['dairFH', 'dairSH'], says: ['full hop', 'short hop'] },
 		{ move: 'Uptilt', ids: ['utilt'] },
 		{ move: 'Aura Sphere', ids: ['sphere'] },
-		{ move: 'Force Palm', ids: ['palm'] }
+		{ move: 'Force Palm', ids: ['palm'] },
+		{ move: 'Fsmash', ids: ['fsmash'], last: true }
 	];
 	const COMBOS = [...new Set(ROWS.flatMap(r => r.ids.map(id => variant(id).combo)))];
 	const CLASS_KEYS = [...new Set(COMBOS.map(c => c.split('@')[0]))];
