@@ -1,0 +1,105 @@
+/* The distance control under the title (ledge.js). Colors follow the stage icon in the picker. */
+.reach q{display:block;text-align:center;margin:3px 0}
+.reach .legend{margin-bottom:8px}
+.reach output{color:var(--cyan);letter-spacing:.02em;text-transform:none;font-size:1.12em;font-variant-numeric:tabular-nums}
+.reach-view{
+    position:relative;container-type:size;height:58cqw;border:1px solid #75b9ff;border-radius:8px;
+    box-shadow:inset 0 1px 1px #9adeff29;
+    cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+}
+.reach-view:hover{border-color:var(--cyan)}
+.reach-scene{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:7px;overflow:hidden}
+.reach-done{fill:#91faff;filter:drop-shadow(0 0 1.2px #35c9ff)}
+.reach-plat{fill:#b0d4ff}
+.reach-plat.loose{fill:#b0d4ff3d;stroke:#b0d4ff;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.reach-marks span{position:absolute;transform:translateX(-50%);white-space:nowrap;font:600 max(10.5px,2.7cqw)/1 var(--face)}
+.reach-tick{color:#fff;translate:0 calc(-100% - 2px);font-variant-numeric:tabular-nums}
+.reach-note{color:var(--mist);margin-top:3px}
+/* The anchor is the point on the floor. Only the scene clips at the frame edges. */
+.spot{position:absolute;--size:min(100cqh,var(--room),60cqw);pointer-events:none}
+.spot:before{
+    content:"";position:absolute;bottom:0;left:-1px;width:2px;height:calc(.14 * var(--size));
+    background:linear-gradient(transparent,#cfffff 64%,white);box-shadow:0 0 6px #42eaff;
+}
+.spot fieldset{
+    position:absolute;left:0;bottom:calc(.11 * var(--size));transform:translateX(-50%);
+    width:calc(.68 * var(--size));height:calc(.68 * var(--size));
+}
+.pct{
+    position:relative;width:100%;height:100%;border-radius:50%;
+    pointer-events:auto;touch-action:none;cursor:grab;
+}
+.pct button{touch-action:none;white-space:nowrap}
+.pct button:after{
+    content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;
+    width:max(100%,62px);aspect-ratio:1;border-radius:50%;
+}
+.reach-view.dragging,.dragging .pct,.dragging .pct button{cursor:grabbing}
+/* The aperture stays at six o'clock. A second opening follows a travelling or closing sphere. */
+.steel,.cylinder,.spin-hint{position:absolute;inset:0;pointer-events:none}
+.pct:has(.releasing) .steel{--aperture:var(--closing)}
+.steel{
+    mask-image:radial-gradient(circle calc(.272 * var(--size)) at 50% 80%,transparent 85%,black 108%),
+        radial-gradient(circle calc(.272 * var(--size)) at var(--aperture,var(--light)),transparent 85%,black 108%);
+    mask-composite:intersect;
+}
+.cylinder{
+    border-radius:50%;transform:rotate(var(--turn));
+    background:radial-gradient(circle,#040915 8%,transparent 10%),
+        repeating-conic-gradient(from 30deg,#15263d 0deg,#030914 14deg,#354661 29deg,#0c1627 31deg,#152033 90deg);
+    box-shadow:inset 0 0 0 1px #bceaff,inset 0 0 0 3px #1b3552,inset 0 0 0 4px #7295b988,inset 0 0 15px 5px #000b;
+}
+.cylinder:before{
+    content:"";position:absolute;inset:44%;border-radius:50%;border:1px solid #a5dfff;
+    background:radial-gradient(circle,#040a1b 30%,#505b91 36%,#121a33 64%,#86dfff);
+    box-shadow:0 0 0 3px #0009,0 0 8px #ac76ff88;
+}
+.cylinder i{
+    position:absolute;left:32%;top:2%;width:36%;height:36%;border-radius:50%;
+    border:1px solid #8aaaca;background:#010611;box-shadow:0 0 0 2px #01040d,inset 0 0 0 2px #243752;
+}
+.cylinder i:nth-child(2){left:62%;top:32%}
+.cylinder i:nth-child(3){top:62%}
+.cylinder i:nth-child(4){left:2%;top:32%}
+.spin-hint{width:100%;fill:none;stroke:var(--violet);stroke-width:.8;stroke-linecap:round;opacity:.9;transition:opacity .3s}
+.used .spin-hint{opacity:0}
+.spot:after,.spot fieldset:after{
+    content:"";position:absolute;width:7px;height:7px;border:solid var(--cyan);border-width:0 2px 2px 0;
+    transform:rotate(-45deg);filter:drop-shadow(0 1px 2px black);
+}
+.spot:after{bottom:calc(.25 * var(--size) - 4px);left:calc(.18 * var(--size))}
+.spot fieldset:after{bottom:calc(.14 * var(--size) - 4px);right:calc(50% + .18 * var(--size));transform:rotate(135deg)}
+.at-edge .spot fieldset:after,.at-end .spot:after,.dragging .spot:after,.dragging .spot fieldset:after{opacity:0}
+/* The range input stays for the keyboard and screen readers; the picture is what gets dragged */
+.reach-view input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.reach-view:has(input:focus-visible){outline:2px solid white;outline-offset:4px}
+@media (dynamic-range:high) and (forced-colors:none){
+    @supports (background-clip:text){
+        .reach output{
+            background:var(--cyan) url(ui-ink.jpg) center 94.44% / 100% 400% no-repeat;
+            background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 4px #000);
+        }
+    }
+}
+/* Make room: the title gives up some height so the percents and the table stay on screen */
+@media (min-width:681px) and (min-height:601px),(min-width:546px) and (orientation:landscape) and (min-height:601px){
+    main{padding-block:clamp(16px,22vh - 138px,44px)}
+    header{height:clamp(30cqw,26vh,47cqw);margin-bottom:2.4cqw}
+    .guardian{width:clamp(34cqw,30vh,52cqw)}
+    .reach-view{height:min(58cqw,37.5vh)}
+}
+@media (max-width:680px) and (orientation:portrait),(max-width:545px){
+    header{height:29cqw;margin-bottom:2cqw}
+    .guardian{width:35%}
+    main{row-gap:5vw}
+    .reach .legend{font-size:max(10px,3.35cqw);letter-spacing:.07em;margin-bottom:6px}
+}
+@media (min-width:546px) and (max-height:600px){
+    main{align-items:start}
+    header{height:17cqw;margin-bottom:2.4cqw}
+    .title{transform:translateY(-50%) scale(.62);transform-origin:0 50%}
+    .guardian{width:20%}
+    .reach q{margin:1px 0}
+    .reach .legend{margin-bottom:4px}
+    .reach-view{height:min(58cqw,47.5vh)}
+}

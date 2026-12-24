@@ -11,6 +11,9 @@
 	// V2 drops moves that need more than this (the opponent's percent) to kill; 0 shows every move
 	const HIDE_OVER = Number(document.body.dataset.hideOver) || 0;
 
+	// V2's distance control stops here (units from the ledge); without it the slider reaches center stage
+	const REACH = Number(document.body.dataset.reach) || 0;
+
 	// V2 starts each session at its opening percent. V1 remembers the last pick.
 	const opening = Number(document.body.dataset.openPercent);
 	const rememberPercent = !PERCENTS.includes(opening);
@@ -30,30 +33,48 @@
 	// ---------- Kill knockback: shipped table first, live physics otherwise ----------
 	const shipped = window.CERU_TABLE && CERU_TABLE.key === Ceru.tableKey() ? CERU_TABLE : null;
 	const live = new Map();        // opp|stage|d -> { combo|mode: kb }
-	let fl = null, flOpp = null, turn = 0;
-	const spot = () => [state.opp, state.stage, state.d].join('|');
+	const spot = d => [state.opp, state.stage, d].join('|');
+	const known = d => (shipped && d === Ceru.DEFAULT_D) || live.has(spot(d));
 	function lookup() {
 		if (shipped && state.d === Ceru.DEFAULT_D) {
 			const row = shipped.kb[state.opp][shipped.stages.indexOf(state.stage)], n = Ceru.MODES.length;
 			return (combo, mode) => { const v = row[Ceru.COMBOS.indexOf(combo) * n + Ceru.MODES.indexOf(mode)]; return v < 0 ? Infinity : v / 100; };
 		}
-		const kb = live.get(spot());
+		const kb = live.get(spot(state.d));
 		return kb && ((combo, mode) => kb[combo + mode]);
 	}
-	// Flights are simulated once per opponent (a fraction of a second, in slices), then any distance is a few ms
-	function compute() {
-		const mine = ++turn;
+	// Flights are simulated once per opponent (a fraction of a second), then any distance is a few ms. The distance on
+	// screen comes first. With a REACH, the others follow in small slices, nearest first, so dragging never waits.
+	let fl = null, flOpp = null, work = null, workFor = '', timer = 0;
+	function next() {
+		if (!known(state.d)) return state.d;
+		for (let i = 1; REACH && i <= REACH; i++) for (const d of [state.d + i, state.d - i]) if (d >= 0 && d <= REACH && !known(d)) return d;
+		return -1;
+	}
+	function* solve() {
 		if (flOpp !== state.opp) { fl = Ceru.flights(state.opp); flOpp = state.opp; }
-		const go = () => {
-			if (mine !== turn) return;
-			const t0 = performance.now();
-			while (fl.jobs.length && performance.now() - t0 < 12) fl.jobs.shift()();
-			if (fl.jobs.length) { setTimeout(go); return; }
+		while (fl.jobs.length) { fl.jobs.shift()(); yield; }
+		for (let d; (d = next()) >= 0;) {
 			const kb = {};
-			for (const c of Ceru.COMBOS) for (const m of Ceru.MODES) kb[c + m] = Ceru.killKB(fl, state.stage, c, state.d, m);
-			live.set(spot(), kb); render();
-		};
-		setTimeout(go);
+			for (const c of Ceru.COMBOS) for (const m of Ceru.MODES) { kb[c + m] = Ceru.killKB(fl, state.stage, c, d, m); yield; }
+			live.set(spot(d), kb);
+			if (d === state.d) render();
+		}
+	}
+	function slice() {
+		const ahead = known(state.d), t0 = performance.now();
+		do if (work.next().done) { work = null; return; } while (performance.now() - t0 < (ahead ? 4 : 12));
+		clearTimeout(timer); timer = setTimeout(slice, ahead ? 8 : 0);
+	}
+	function compute() {
+		const waiting = !known(state.d), about = state.opp + '|' + state.stage;
+		// Half-finished work for another opponent or stage must not be saved under this one
+		if (workFor !== about) { clearTimeout(timer); work = null; workFor = about; }
+		if (next() < 0) return;
+		const fresh = !work;
+		if (fresh) work = solve();
+		// Working ahead lets the page open, or the new opponent settle, before it starts
+		if (fresh || waiting) { clearTimeout(timer); timer = setTimeout(slice, waiting ? 0 : 700); }
 	}
 
 	// ---------- Table ----------
@@ -90,8 +111,8 @@
 		$id('board').classList.toggle('busy', !get);
 		$id('board').setAttribute('aria-busy', !get);
 		$id('where').textContent = `${state.opp}'s percent, ${state.d === 0 ? 'at the ledge' : `${state.d} unit${state.d === 1 ? '' : 's'} from the ledge`}, ${$id('stock').selectedOptions[0].textContent.replace(/^Lucario/, 'you\u2019re').toLowerCase()}`;
-		if (!get) { compute(); return; }
-		turn++;
+		compute();
+		if (!get) return;
 		const goal = cells.map(c => { const p = Ceru.percent(c.id, state.L, get(Ceru.variant(c.id).combo, c.mode), weight, state.stock); return p === null ? null : Math.ceil(p - 1e-6); });
 		if (hideRows(goal)) $id('where').textContent += ` · over ${HIDE_OVER}% hidden`;
 		const from = cells.map(c => c.shown);
@@ -129,10 +150,13 @@
 
 	// ---------- Inputs ----------
 	function setDistance(d) {
-		const max = KPCore.stage(state.stage).maxD;
+		const max = Math.min(KPCore.stage(state.stage).maxD, REACH || Infinity);
 		state.d = Math.min(d, max);
 		$id('dist').max = max; $id('dist').value = state.d;
-		$id('dOut').textContent = state.d === 0 ? 'at the ledge' : state.d === max ? `${max} (center stage)` : state.d;
+		$id('dOut').textContent = REACH
+			? state.d === 0 ? 'At the ledge' : `${state.d} unit${state.d === 1 ? '' : 's'} from ledge`
+			: state.d === 0 ? 'at the ledge' : state.d === max ? `${max} (center stage)` : state.d;
+		document.dispatchEvent(new Event('spotchange'));   // V2's ledge view follows the stage and distance
 	}
 	const fill = (sel, names, current) => { sel.replaceChildren(...names.map(n => new Option(n, n, false, n === current))); };
 	fill($id('opp'), KP_DATA.characters.map(c => c.name), state.opp);

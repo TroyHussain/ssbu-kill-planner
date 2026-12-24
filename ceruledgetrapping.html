@@ -12,9 +12,10 @@
     <link rel="apple-touch-icon" href="v2/helmet-180.png" />
     <link rel="icon" href="v2/helmet-180.png" type="image/png" />
     <meta name="theme-color" content="#000000" />
-    <link rel="stylesheet" href="v2/style.css?v=97532eb00b">
+    <link rel="stylesheet" href="v2/style.css?v=8813384bb5">
+    <link rel="stylesheet" href="v2/ledge.css?v=8813384bb5">
 </head>
-<body data-worker="killplanner-sw.js" data-legacy-key="ceruledgetrapping.settings" id="app" data-settings-key="ceruledgetrapping.v2.settings" data-open-percent="50" data-hide-over="150">
+<body data-worker="killplanner-sw.js" data-legacy-key="ceruledgetrapping.settings" id="app" data-settings-key="ceruledgetrapping.v2.settings" data-open-percent="50" data-hide-over="150" data-reach="40">
 <!-- Keep the broad halo behind the mountains and the moving strokes in front. -->
 <div class="sky" aria-hidden="true"><img src="v2/aurora-hdr.jpg" alt=""></div>
 <div class="halo" aria-hidden="true" hidden></div>
@@ -40,21 +41,34 @@
         <h1 aria-label="CeruLedgetrapping"><span>CeruLedge</span><span>Trapping</span></h1>
       </div>
     </header>
+    <div class="reach">
+        <div class="legend"><span>Lucario’s percent</span><output id="dOut" for="dist"></output></div>
+        <div class="reach-view" id="ledge">
+            <input id="dist" type="range" min="0" max="40" step="1" aria-label="Distance from ledge" />
+            <div class="spot">
+                <fieldset>
+                    <legend class="vh">Lucario’s percent</legend>
+                    <div class="pct" id="pct">
+                        <div class="steel" aria-hidden="true">
+                            <div class="cylinder"><i></i><i></i><i></i><i></i></div>
+                        </div>
+                        <svg class="spin-hint" aria-hidden="true" viewBox="0 0 100 100">
+                            <path d="M70 7Q86 14 93 30l-4-2.5m4 2.5.5-4.5"/>
+                        </svg>
+                        <button type="button" value="0"><span>0<small>%</small></span></button>
+                        <button type="button" value="50"><span>50<small>%</small></span></button>
+                        <button type="button" value="100"><span>100<small>%</small></span></button>
+                        <button type="button" value="150"><span>150<small>%</small></span></button>
+                    </div>
+                </fieldset>
+            </div>
+        </div>
+        <q>Behold the power of aura!</q>
+    </div>
     <div class="picks">
         <label for="opp"><span>Opponent</span><div class="field"><span class="portrait"><img id="portrait" alt=""></span><select id="opp"></select></div></label>
         <label for="stage"><span>Stage</span><div class="field"><svg id="arena" viewBox="0 0 64 50" aria-hidden="true"></svg><select id="stage"></select></div></label>
     </div>
-
-    <fieldset>
-        <legend class="vh">Lucario’s percent</legend>
-        <div class="legend" aria-hidden="true"><span>Lucario’s percent</span><q>Behold the power of aura!</q></div>
-        <div class="pct" id="pct">
-            <button type="button" value="0"><span>0<small>%</small></span></button>
-            <button type="button" value="50"><span>50<small>%</small></span></button>
-            <button type="button" value="100"><span>100<small>%</small></span></button>
-            <button type="button" value="150"><span>150<small>%</small></span></button>
-        </div>
-    </fieldset>
 
   </div>
   <div class="results">
@@ -69,7 +83,6 @@
     <details id="adv">
         <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h6m4 0h10M2 17h10m4 0h6"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg><span>Advanced settings</span></summary>
         <div class="adv">
-            <label for="dist">Opponent's distance from the ledge: <output id="dOut" for="dist"></output><input id="dist" type="range" min="0" max="80" step="1" /></label>
             <label for="stock">Stocks<div class="field"><select id="stock">
                 <option value="-2">Lucario 2 stocks behind</option>
                 <option value="-1">Lucario 1 stock behind</option>
@@ -86,19 +99,20 @@
   </div>
 </main>
 
-<script src="js/formulas.js?v=97532eb00b"></script>
-<script src="js/knockback.js?v=97532eb00b"></script>
-<script src="js/killplanner-data.js?v=97532eb00b"></script>
-<script src="js/killplanner-core.js?v=97532eb00b"></script>
-<script src="js/ceruledgetrapping-core.js?v=97532eb00b"></script>
-<script src="js/ceruledgetrapping-table.js?v=97532eb00b"></script>
-<script src="v2/vortex.js?v=97532eb00b"></script>
-<script src="v2/flames.js?v=97532eb00b"></script>
-<script src="v2/lightning.js?v=97532eb00b"></script>
-<script src="v2/wind.js?v=97532eb00b"></script>
-<script src="v2/accents.js?v=97532eb00b"></script>
-<script src="v2/charge.js?v=97532eb00b"></script>
-<script src="js/ceruledgetrapping.js?v=97532eb00b"></script>
-<script src="v2/app.js?v=97532eb00b"></script>
+<script src="js/formulas.js?v=8813384bb5"></script>
+<script src="js/knockback.js?v=8813384bb5"></script>
+<script src="js/killplanner-data.js?v=8813384bb5"></script>
+<script src="js/killplanner-core.js?v=8813384bb5"></script>
+<script src="js/ceruledgetrapping-core.js?v=8813384bb5"></script>
+<script src="js/ceruledgetrapping-table.js?v=8813384bb5"></script>
+<script src="v2/vortex.js?v=8813384bb5"></script>
+<script src="v2/flames.js?v=8813384bb5"></script>
+<script src="v2/lightning.js?v=8813384bb5"></script>
+<script src="v2/wind.js?v=8813384bb5"></script>
+<script src="v2/accents.js?v=8813384bb5"></script>
+<script src="v2/charge.js?v=8813384bb5"></script>
+<script src="js/ceruledgetrapping.js?v=8813384bb5"></script>
+<script src="v2/app.js?v=8813384bb5"></script>
+<script src="v2/ledge.js?v=8813384bb5"></script>
 </body>
 </html>

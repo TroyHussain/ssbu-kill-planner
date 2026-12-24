@@ -300,6 +300,8 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     // Animated poses track layout every frame. Static poses need an explicit
     // redraw after rotation, browser chrome changes or a restored page.
     function reposition(){if(reduced.matches) refresh();}
+    // A distance change moves the wheel without resizing the page.
+    document.getElementById('ledge')?.addEventListener('wheelplace',reposition);
     addEventListener('resize',reposition);
     window.visualViewport?.addEventListener('resize',reposition);
     window.visualViewport?.addEventListener('scroll',reposition);
