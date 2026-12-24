@@ -4,29 +4,39 @@
 var CeruCore = (function () {
 	'use strict';
 	const Core = KPCore;
-	const VERSION = 'ceru-3';        // bump when the moves, DI cases or default spot change, then rebuild the table
+	const VERSION = 'ceru-4';        // bump when the moves, DI cases or default spot change, then rebuild the table
 	const DEFAULT_D = 1;             // units from the ledge
 
 	const M = KP_DATA.lucario;
 	const { VARIANTS, CLASSES } = Core.makeSet(Core.VARIANTS.concat([
 		{ id: 'sphere', label: 'Aura Sphere (full charge)', move: M.sphere },
 		{ id: 'palm', label: 'Force Palm (grab)', move: M.palm, ahead: M.palm.ahead },
-		{ id: 'fsmash', label: 'Fsmash (uncharged)', move: M.fsmash }
+		{ id: 'fsmash', label: 'Fsmash (uncharged)', move: M.fsmash },
+		{ id: 'usmash', label: 'Usmash (uncharged)', move: M.usmash },
+		{ id: 'dsmash', label: 'Dsmash (uncharged)', move: M.dsmash },
+		{ id: 'nairFH', label: 'Nair (strong hit, full hop)', move: M.nair },
+		{ id: 'nairSH', label: 'Nair (strong hit, short hop)', move: M.nair, sh: true },
+		{ id: 'counter', label: 'Double Team', move: M.counter }
 	]));
 	const variant = id => VARIANTS.find(v => v.id === id);
-	// Table rows. V1 keeps this order; V2 sorts them by kill percent, except that `last` always closes the table. A row with two variants shows them as a pair (full hop / short hop).
+	// Table rows, top to bottom. A row with two variants shows them as a pair (full hop / short hop).
+	const hops = { hop: 'FH / SH', says: ['full hop', 'short hop'] };
 	const ROWS = [
-		{ move: 'Bair', hop: 'FH / SH', ids: ['bairFH', 'bairSH'], says: ['full hop', 'short hop'] },
+		{ move: 'Bair', ids: ['bairFH', 'bairSH'], ...hops },
+		{ move: 'Aura Sphere', ids: ['sphere'] },
+		{ move: 'Force Palm', ids: ['palm'] },
 		{ move: 'Upair', hop: 'SH', ids: ['uairSH'], says: ['short hop'], group: 'top' },
 		{ move: 'Upair', hop: 'FH', ids: ['uairFH'], says: ['full hop'], group: 'mid' },
 		{ move: 'Upair', hop: 'DJ', ids: ['uairDJ'], says: ['double jump'], group: 'end' },
 		{ move: 'Ftilt', ids: ['ftilt'] },
 		{ move: 'Dash attack', ids: ['dash'] },
-		{ move: 'Dair', hop: 'FH / SH', ids: ['dairFH', 'dairSH'], says: ['full hop', 'short hop'] },
+		{ move: 'Dair', ids: ['dairFH', 'dairSH'], ...hops },
 		{ move: 'Uptilt', ids: ['utilt'] },
-		{ move: 'Aura Sphere', ids: ['sphere'] },
-		{ move: 'Force Palm', ids: ['palm'] },
-		{ move: 'Fsmash', ids: ['fsmash'], last: true }
+		{ move: 'Nair', ids: ['nairFH', 'nairSH'], ...hops },
+		{ move: 'Counter', ids: ['counter'] },
+		{ move: 'Fsmash', ids: ['fsmash'] },
+		{ move: 'Upsmash', ids: ['usmash'] },
+		{ move: 'Downsmash', ids: ['dsmash'] }
 	];
 	const COMBOS = [...new Set(ROWS.flatMap(r => r.ids.map(id => variant(id).combo)))];
 	const CLASS_KEYS = [...new Set(COMBOS.map(c => c.split('@')[0]))];

@@ -209,15 +209,21 @@ th:first-child{text-align:left;width:28%;padding-left:3.7cqw}
 .o{color:var(--violet)}
 .n{color:var(--ice)}
 .b,output{color:var(--cyan)}
-tbody th{font-size:4.35cqw;color:var(--ice)}
-/* Eleven rows fit on the screen: a short one gets slightly shorter rows. */
-td{text-align:center;height:min(10.65cqw,6.3svh);white-space:nowrap}
+tbody th{font-size:min(4.35cqw,.5 * var(--row));color:var(--ice)}
+/* A full row is 10.65cqw tall. With many moves showing, --row shrinks so the table still fits the screen, and the
+   type follows. --room is what the rows have to share; --rows comes from ceruledgetrapping.js. */
+.board{
+    --room:calc(100svh - 31cqw - 2 * clamp(16px,22vh - 138px,44px));
+    --row:clamp(30px,var(--room) / var(--rows,12),10.65cqw);
+}
+tbody{font-size:min(5.45cqw,.6 * var(--row))}
+td{text-align:center;height:var(--row);white-space:nowrap}
 tbody tr+tr:not(.in)>*{border-top:1px solid var(--line)}
-tr:is(.top,.mid,.end) td{height:min(7.6cqw,5svh)}
-tr.top>*{padding-top:1.6cqw}tr.end>*{padding-bottom:1.6cqw}
+tr:is(.top,.mid,.end) td{height:calc(.714 * var(--row))}
+tr.top>*{padding-top:calc(.15 * var(--row))}tr.end>*{padding-bottom:calc(.15 * var(--row))}
 .up{display:inline-block;width:12cqw}
-th small{font:600 2.95cqw/1 var(--face);letter-spacing:.06em;color:var(--mist)}
-.under{display:block;margin-top:min(.9cqw,.4svh)}
+th small{font:600 min(2.95cqw,.33 * var(--row))/1 var(--face);letter-spacing:.06em;color:var(--mist)}
+.under{display:block;margin-top:calc(.06 * var(--row))}
 .sh{font-size:.85em;opacity:.96}
 .cut{display:inline-block;height:.8em;width:1px;background:currentColor;opacity:.5;transform:skew(-17deg);margin:0 .13em -.035em}
 .where{
@@ -289,7 +295,8 @@ input[type=range]{width:100%;display:block;height:30px}
     .field{margin-top:6px}
     .picks label,.legend{font-size:max(11px,3.6cqw);letter-spacing:.09em}
     .pick-name{font-size:max(13px,4.35cqw)}
-    td{height:min(10.65cqw,max(30px,3.7svh))}
+    .board{--room:calc(100svh - 497px);--row:clamp(24px,var(--room) / var(--rows,12),10.65cqw)}
+    .under{display:inline;margin-left:.45em}
     .where{font-size:max(12px,3.6cqw)}
     details{margin-top:4px}
     summary{min-height:44px}
@@ -303,8 +310,8 @@ input[type=range]{width:100%;display:block;height:30px}
     .pick-name{font-size:max(12px,4.25cqw)}
     .field{margin-top:5px}
     thead th{padding-block:2.7cqw}
-    td{height:min(9.75cqw,8svh)}
-    tr:is(.top,.mid,.end) td{height:min(6.95cqw,6.4svh)}
+    .board{--room:calc(100svh - 18px - 9cqw);--row:clamp(23px,var(--room) / var(--rows,12),9.75cqw)}
+    .under{display:inline;margin-left:.45em}
     .where{padding-block:2cqw}
     details{margin-top:0}
     summary{padding:8px 10px;min-height:44px}

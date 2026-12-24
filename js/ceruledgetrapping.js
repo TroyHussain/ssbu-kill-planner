@@ -81,30 +81,28 @@
 			const g = r.group, name = g ? `<span class="up"><span class="${g === 'top' ? '' : 'vh'}">${r.move}</span></span>` : r.move;
 			const hop = r.hop ? `<small class="${g ? '' : 'under'}" aria-hidden="true">${r.hop}</small>` : '';
 			const cell = m => r.ids.map((id, i) => `${i ? '<i class="cut"></i>' : ''}${r.says ? `<span class="vh">${r.says[i]} </span>` : ''}<span class="${i ? 'sh' : 'main'}" data-id="${id}" data-m="${m}"></span>`).join('');
-			return `<tr class="${g || ''}${g && g !== 'top' ? ' in' : ''}" data-group="${g ? 1 : ''}" data-last="${r.last ? 1 : ''}"><th scope="row">${name}${hop}</th>${Ceru.MODES.map(m => `<td class="${m}">${cell(m)}</td>`).join('')}</tr>`;
+			return `<tr class="${g || ''}${g && g !== 'top' ? ' in' : ''}" data-group="${g ? 1 : ''}"><th scope="row">${name}${hop}</th>${Ceru.MODES.map(m => `<td class="${m}">${cell(m)}</td>`).join('')}</tr>`;
 		}).join('') + (HIDE_OVER ? `<tr class="none" hidden><td colspan="4" style="color:var(--mist);font-size:4cqw">Nothing kills by ${HIDE_OVER}% with no DI</td></tr>` : '');
 		$id('rows').querySelectorAll('[data-id]').forEach(el => cells.push({ id: el.dataset.id, mode: el.dataset.m, el, row: el.closest('tr'), shown: null }));
 	}
-	// V2 lists the moves from earliest to latest kill and hides those over HIDE_OVER, both going by the No DI column (of
-	// a pair, its first number). exact: each cell's unrounded percent. Upairs that end up together share one name.
-	function arrange(exact) {
+	// Hides the moves whose No DI number (of a pair, the first) is over HIDE_OVER, and re-forms the Upair group around
+	// what's left. --rows tells the stylesheet how many rows to fit on the screen; a grouped one counts as 0.81.
+	function hideRows(goal) {
 		if (!HIDE_OVER) return false;
-		const body = $id('rows'), none = body.querySelector('.none'), kill = new Map();
-		cells.forEach((c, i) => { if (c.mode === 'n' && !kill.has(c.row)) kill.set(c.row, exact[i] === null ? Infinity : exact[i]); });
-		const last = tr => tr.dataset.last ? 1 : 0;
-		const order = [...kill.keys()].sort((a, b) => last(a) - last(b) || (kill.get(a) - kill.get(b) || 0));
-		if (order.some((tr, i) => body.children[i] !== tr)) none.before(...order);
-		order.forEach(tr => { tr.hidden = Math.ceil(kill.get(tr) - 1e-6) > HIDE_OVER; });
-		const shown = order.filter(tr => !tr.hidden), grouped = i => !!(shown[i] && shown[i].dataset.group);
-		shown.forEach((tr, i) => {
-			if (!grouped(i)) return;
-			const above = grouped(i - 1), below = grouped(i + 1);
-			tr.classList.toggle('top', !above && below); tr.classList.toggle('mid', above && below);
-			tr.classList.toggle('end', above && !below); tr.classList.toggle('in', above);
-			tr.querySelector('.up > span').classList.toggle('vh', above);
+		const kill = new Map();
+		cells.forEach((c, i) => { if (c.mode === 'n' && !kill.has(c.row)) kill.set(c.row, goal[i]); });
+		const rows = [...kill.keys()], shown = rows.filter(tr => kill.get(tr) !== null && kill.get(tr) <= HIDE_OVER);
+		rows.forEach(tr => { tr.hidden = !shown.includes(tr); });
+		const group = shown.filter(tr => tr.dataset.group);
+		group.forEach((tr, i) => {
+			const last = i === group.length - 1;
+			tr.classList.toggle('top', !i); tr.classList.toggle('mid', i > 0 && !last);
+			tr.classList.toggle('end', last); tr.classList.toggle('in', i > 0);
+			tr.querySelector('.up > span').classList.toggle('vh', i > 0);
 		});
-		none.hidden = shown.length > 0;
-		return shown.length < order.length;
+		$id('rows').querySelector('.none').hidden = shown.length > 0;
+		$id('board').style.setProperty('--rows', Math.max(1, shown.length - 0.19 * group.length));
+		return shown.length < rows.length;
 	}
 	let roll = 0, settle = 0;
 	function render(animate) {
@@ -114,9 +112,8 @@
 		$id('where').textContent = `${state.opp}'s percent, ${state.d === 0 ? 'at the ledge' : `${state.d} unit${state.d === 1 ? '' : 's'} from the ledge`}, ${$id('stock').selectedOptions[0].textContent.replace(/^Lucario/, 'you\u2019re').toLowerCase()}`;
 		compute();
 		if (!get) return;
-		const exact = cells.map(c => Ceru.percent(c.id, state.L, get(Ceru.variant(c.id).combo, c.mode), weight, state.stock));
-		const goal = exact.map(p => p === null ? null : Math.ceil(p - 1e-6));
-		if (arrange(exact)) $id('where').textContent += ` · over ${HIDE_OVER}% with no DI hidden`;
+		const goal = cells.map(c => { const p = Ceru.percent(c.id, state.L, get(Ceru.variant(c.id).combo, c.mode), weight, state.stock); return p === null ? null : Math.ceil(p - 1e-6); });
+		if (hideRows(goal)) $id('where').textContent += ` · over ${HIDE_OVER}% with no DI hidden`;
 		const from = cells.map(c => c.shown);
 		const put = (c, v) => { c.shown = v; c.el.textContent = v === null ? '–' : v; c.el.classList.toggle('never', v === null); };
 		cancelAnimationFrame(roll); clearTimeout(settle);
