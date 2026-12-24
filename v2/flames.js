@@ -1,9 +1,9 @@
-// At full charge, tongues of plasma tear away from the rim. Bake a short
+// At the two higher charges, tongues of plasma tear away from the rim. Bake a short
 // sequence of distorted density fields once so each burst is just a blit.
 function createAuraFlames() {
     const size = 64, frames = 36;
     const {sin, cos, floor, min, max} = Math;
-    let atlas, heatMask;
+    let atlas, heatMask, silverMask;
     function bake() {
         const sheet = document.createElement('canvas');
         sheet.width = size * frames;
@@ -11,6 +11,7 @@ function createAuraFlames() {
         const ctx = sheet.getContext('2d');
         const pixels = ctx.createImageData(sheet.width, size);
         const mask = ctx.createImageData(sheet.width, size);
+        const core = ctx.createImageData(sheet.width, size);
 
         // A tile of turbulence shared by the moving flame front and its curls.
         const tile = new Float32Array(128 * 128);
@@ -43,23 +44,26 @@ function createAuraFlames() {
                                 + .22*sample(4*u,4*v);
                     const heat = max(0, 1 - 1.9*d - age*1.02 + swirl*.91);
                     const pos = 4*(j*sheet.width + frame*size + i);
-                    mask.data[pos+3]=min(1,3*(1-d))*max(0,heat-.24)*430;
+                    mask.data[pos+3]=min(1,3*(1-d))*max(0,heat-.17)*500;
+                    core.data[pos+3]=max(0,heat-.72)*1500;
                     // Indigo folds make the hottest turquoise tongues legible
                     // even where the northern lights run through the flame.
-                    pixels.data[pos]   = 13 + max(0,heat-.68)*290;
-                    pixels.data[pos+1] = 22 + heat*heat*430;
-                    pixels.data[pos+2] = 162 + heat*330;
-                    pixels.data[pos+3] = min(1,3*(1-d)) * min(255,heat*780 + 46*(1-d)*(1-age));
+                    pixels.data[pos]   = 8 + max(0,heat-.75)*245;
+                    pixels.data[pos+1] = 41 + heat*330 + heat*heat*100;
+                    pixels.data[pos+2] = 176 + heat*360;
+                    pixels.data[pos+3] = min(1,3*(1-d)) * min(255,heat*960 + 53*(1-d)*(1-age));
                 }
             }
         }
+        ctx.putImageData(core,0,0);
+        silverMask=sheet.toDataURL();
         ctx.putImageData(mask,0,0);
         heatMask=sheet.toDataURL();
         ctx.putImageData(pixels,0,0);
         return sheet;
     }
 
-    return function drawFlames(ctx,t,r,attack,accents,release) {
+    return function drawFlames(ctx,t,r,attack,accents,release,full,wheel) {
         if (!atlas) atlas = bake();
         // Deterministic birth times keep the reduced-motion pose reproducible.
         const time = t * 9.6, newest=floor((t-release)*9.6);
@@ -69,22 +73,33 @@ function createAuraFlames() {
         for (let i = 0; i < 5; i++) {
             const id = newest-i;
             const a = (time-id)/5;
-            if (a>=1 || attack+release < a*5/9.6) continue;
-            // Some tongues peel along the open channel between the
-            // selectors and the buttons before they rise past the controls.
-            const sweep = id%3 === 0;
-            const side = sweep || id%2 === 0 ? -1 : 1;
+            if ((!full && id%2) || a>=1 || attack+release < a*5/9.6) continue;
+            const sweep = !wheel && id%3 === 0;
+            const side = sweep || id%(wheel && !full ? 4 : 2)===0 ? -1 : 1;
             const lean = .55 + .49*sin(id*3.79);
-            const x = sweep ? -.6 - 4.4*a : side*((.75 + a*2.65)*lean + a*.33*sin(a*9+id));
-            const y = sweep ? -.69 - .9*a - a*a*.86 + .13*sin(11*a+id) : -.58 - a*(3.66+.66*cos(id*6.92));
-            const width = r*(1.7+.32*sin(id*4.23)+.51*sin(a*Math.PI));
+            let x,y;
+            if(wheel){
+                // From the bottom chamber the hub is 1.34 radii up. Splay
+                // the tips either side of the top orb as they climb past it.
+                x = side*(.25+lean*a*1.45+.18*sin(9*a+id));
+                // Let the highest tongues linger above the steel as they cool.
+                const lift = full ? 4.95-1.55*a*a : 2.72;
+                y = -1-a*(lift+.65*cos(id*6.92));
+            }else{
+                x = sweep ? -.6 - 4.4*a : side*((.75 + a*2.65)*lean + a*.33*sin(a*9+id));
+                y = sweep ? -.69 - .9*a - a*a*.86 + .13*sin(11*a+id) : -.58 - a*(3.66+.66*cos(id*6.92));
+            }
+            const width = r*(full?1:.78)*(1.7+.32*sin(id*4.23)+.51*sin(a*Math.PI));
             const frame = min(frames-1,floor(a*frames));
             ctx.save();
             ctx.translate(x*r,y*r);
-            ctx.rotate(sweep ? -1.13 : side*(lean*.69+.26*cos(id+a*8)));
+            ctx.rotate(sweep ? -1.13 : side*(lean*(wheel?.32:.69)+.26*cos(id+a*8)));
             ctx.scale(side,1);
             ctx.globalAlpha = strength*min(1,8*a,5*(1-a));
             ctx.drawImage(atlas,frame*size,0,size,size,-width*.5,-width*.65,width,width*1.3);
+            // A fifth of a lifetime is one birth interval. Only one young
+            // tongue can expose its hottest flecks at a time.
+            if(a>.08 && a<.28) accents.flame(ctx,silverMask,frame,frames,width,sin((a-.08)*5*Math.PI));
             if(a<.8) accents.flame(ctx,heatMask,frame,frames,width);
             // A trailing tongue lingers near the source while the head
             // rises. Its connection thins and disappears before the tip.

@@ -68,7 +68,7 @@ const drawAuraWind = (() => {
         const blue=recipe===plume || recipe===surge;
         for(const stroke of recipe){
             const [from,to,back,front,bow,size,ink]=stroke;
-            // Use the whole leading brush for the faint HDR wash. A second,
+            // Cover the whole leading brush with the gain map. A second,
             // narrower strip reads as a hard seam against the bright peaks.
             const wash=stroke===recipe[0] && recipe!==thread && width>1 ? [] : null;
             const first=Math.round(from*N), last=Math.round(to*N);
@@ -91,7 +91,10 @@ const drawAuraWind = (() => {
                 }
             }
             ctx.closePath();
-            if(wash) accents.polygon(ctx,blue?'plasma':'ice',wash);
+            if(wash){
+                accents.polygon(ctx,blue?'plasma':'ice',wash);
+                if(!blue) accents.head(ctx,axis,4*N);
+            }
             ctx.fillStyle=palette[ink];
             ctx.fill();
         }
@@ -112,9 +115,9 @@ const drawAuraWind = (() => {
         const blue=brush===plume || brush===surge, thin=brush===thread;
         const g=ctx.createLinearGradient(axis[0],axis[1],axis[4*N],axis[4*N+1]);
         g.addColorStop(0,thin?'#53f6ff00':blue?'#304eed44':'#95bfff33');
-        g.addColorStop(.26,thin?'#35ffeebb':blue?'#345df8ec':'#b9ddffda');
-        g.addColorStop(.72,thin?'#67fff7':blue?'#26bcff':'#f2fcff');
-        g.addColorStop(1,thin?'#83ffff22':blue?'#a3ffff':'#ffffff');
+        g.addColorStop(.26,thin?'#35ffeebb':blue?'#2479fffa':'#b9ddffda');
+        g.addColorStop(.72,thin?'#67fff7':blue?'#21ceff':'#f2fcff');
+        g.addColorStop(1,thin?'#83ffff22':blue?'#75efff':'#ffffff');
         // A localized glow follows the head as it is swallowed. Keep
         // its light behind the rim, clear of the percentage label.
         if(!thin && age>.39 && age<.79){
@@ -136,7 +139,7 @@ const drawAuraWind = (() => {
             highlight.addColorStop(0,'#0040ff22');
             highlight.addColorStop(.44,'#39bdffdd');
             highlight.addColorStop(.82,'#6de6ff');
-            highlight.addColorStop(1,'#ddffff');
+            highlight.addColorStop(1,'#93faff');
         }
         paint(ctx,brush,min(width*open,extent*.133),[g,highlight,'#2979ffca'],age*9+angle,accents);
         ctx.restore();
@@ -150,38 +153,49 @@ const drawAuraWind = (() => {
     // Keep the natural cadence for seven frames. Then close the emitter
     // and let even the slowest plume finish its entire flight at full reach.
     const cutoff=7/60, releaseDuration=30/60;
-    function draw(ctx,seconds,r,full,viewport,accents,release=0) {
-        const rate=full ? 1 : .78, time=(seconds+min(release,cutoff))*rate;
+    function draw(ctx,seconds,r,index,viewport,accents,release=0) {
+        const full=index===2, light=index===0;
+        const rate=full ? 1 : light ? .67 : .78, time=(seconds+min(release,cutoff))*rate;
         const coastTime=max(0,release-cutoff);
         const progress=coastTime/(releaseDuration-cutoff);
         const travel=coastTime*rate*(1-progress)+.375*progress*progress;
         function coast(age,life) {
             return age<=0 ? age : age+travel/life;
         }
-        const reach=full ? min(8.65*r,max(6.9*r,viewport*.52)) : 4.65*r;
-        const scale=r*(full ? 1 : .72);
+        const reach=full ? min(8.65*r,max(6.9*r,viewport*.52)) : (light?4.6:4.65)*r;
+        const scale=r*(full ? 1 : light ? .51 : .72);
         const blur=ctx.getTransform().a*scale;
         const onset=1+.32*(1-smooth(time/.33));
         const opacity=full ? 1 : .98;
 
+        // Positive canvas y points down. Spread the breeze across the open
+        // half of the wheel and let a few strokes skim above the horizontal.
+        function bearing(angle,id){
+            if(light) return PI*.5+1.84*sin(angle);
+            if(!full && id%3===0 && sin(angle)<0) return -angle;
+            return angle;
+        }
+        function curve(angle,bend){
+            return light ? min(1,max(-1,4*cos(angle)))*Math.abs(bend) : bend;
+        }
         function pair(id,age,life,path,style,angle,bend,length,size) {
-            for(let side=0;side<2;side++){
+            for(let side=0;side<(light?1:2);side++){
                 const u=coast(age-side*.067,life);
                 const turn=.37*u*bend;
-                const direction=angle+side*(PI+.09*sin(id*4.8))+turn;
-                gust(ctx,u,path,style,direction,bend*(1+.12*side),reach*length*(1-.09*side),
+                const direction=bearing(angle+side*(PI+.09*sin(id*4.8))+turn,id);
+                gust(ctx,u,path,style,direction,curve(direction,bend*(1+.12*side)),reach*length*(1-.09*side),
                     scale*size*onset,opacity,blur*(style===plume || style===surge ? .18 : .12),accents);
             }
         }
         // Curved teal filaments skim the outside of the much wider pulls.
-        const fine=full ? .16 : .24;
+        const fine=full ? .16 : light ? .31 : .24;
         for(let i=floor(time/fine);i>=0 && time-i*fine<.4;i--){
             const age=(time-i*fine)/.36;
-            const angle=3.04+i*2.31+.36*coast(age,.36);
-            gust(ctx,coast(age,.36),i%2?hook:bow,thread,angle,1.22,reach*.86,scale*.033,.96,blur*.09,accents);
+            const angle=bearing(3.04+i*2.31+.36*coast(age,.36),i);
+            gust(ctx,coast(age,.36),i%2?hook:bow,thread,angle,curve(angle,1.22),reach*.86,scale*.033,.96,blur*.09,accents);
             if(full) gust(ctx,coast(age-.09,.36),bow,thread,angle+PI,1,reach*.79,scale*.026,.9,blur*.09,accents);
         }
-        const blue=full ? .159 : .23;
+        const blue=full ? .159 : light ? .61 : .23;
         for(let i=floor(time/blue);i>=0 && time-i*blue<.44;i--){
             const life=.337+.036*cos(i*3.3), age=(time-i*blue)/life;
             pair(i,age,life,bluePaths[i%bluePaths.length],i%2 ? surge : plume,3.06+i*.87+.23*sin(i*2.8),
@@ -197,12 +211,12 @@ const drawAuraWind = (() => {
                 gust(ctx,coast(age-.07,.334),hook,thread,a-.05,-1.22,reach*.73,scale*.031,.9,blur*.075,accents);
             }
         }
-        const white=full ? .115 : .18;
+        const white=full ? .115 : light ? .265 : .18;
         for(let i=floor(time/white);i>=0 && time-i*white<.41;i--){
-            const life=.266+.046*sin(i*2.7), age=(time-i*white)/life;
-            const path=whitePaths[i%whitePaths.length], wide=path===slash || path===scythe;
+            const life=(light?.295:.266)+.046*sin(i*2.7), age=(time-i*white)/life;
+            const path=whitePaths[i%whitePaths.length], wide=!light && (path===slash || path===scythe);
             pair(i,age,life,path,wide?fork:blade,3.64+i*1.18+.26*sin(i*.95),
-                i%3===1?-1:1,.96+.19*sin(i*3.8),wide ? .265 : .151);
+                i%3===1?-1:1,.96+.19*sin(i*3.8),wide ? .265 : light ? .19 : .151);
             // A shorter cut crosses the previous blue pull diagonally, then
             // folds across its own partner. The two sides are slightly offset.
             if(full && i%3!==2){
@@ -218,7 +232,7 @@ const drawAuraWind = (() => {
         if(release>0){
             const a=(release-5/60)/(releaseDuration-8/60);
             const b=(release-cutoff)/(releaseDuration-cutoff);
-            gust(ctx,a,scythe,blade,5.58+.36*a,-.9,reach*.77,scale*.18,.98,blur*.11,accents);
+            gust(ctx,a,scythe,blade,(light?-.19:5.58)+.36*a,-.9,reach*.77,scale*.18,.98,blur*.11,accents);
             gust(ctx,b,bow,surge,2.77+.36*b,-1,reach*.78,scale*.31,1,blur*.16,accents);
         }
     }

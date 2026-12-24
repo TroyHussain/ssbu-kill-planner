@@ -15,8 +15,19 @@
 .reach-marks span{position:absolute;transform:translateX(-50%);white-space:nowrap;font:600 max(10.5px,2.7cqw)/1 var(--face)}
 .reach-tick{color:#fff;translate:0 calc(-100% - 2px);font-variant-numeric:tabular-nums}
 .reach-note{color:var(--mist);margin-top:3px}
+.reach-cut{
+    fill:#200d48;stroke:var(--violet);stroke-width:1.6;stroke-linejoin:round;
+    vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1px #812dff);
+}
+.reach-marks .reach-roll{
+    z-index:1;color:var(--violet);font-size:max(11px,2.7cqw);font-weight:700;letter-spacing:.06em;
+    text-shadow:0 1px 2px #020522,0 0 3px #020522;
+}
+.at-roll .reach-cut{stroke:#eedfff;filter:drop-shadow(0 0 2px #b85aff)}
+.at-roll .reach-roll{color:#efdeff}
+.at-roll .spot:before{bottom:2px}
 /* The anchor is the point on the floor. Only the scene clips at the frame edges. */
-.spot{position:absolute;--size:min(100cqh,var(--room),60cqw);pointer-events:none}
+.spot{position:absolute;--size:min(100cqh,var(--room),54cqw);pointer-events:none}
 .spot:before{
     content:"";position:absolute;bottom:0;left:-1px;width:2px;height:calc(.14 * var(--size));
     background:linear-gradient(transparent,#cfffff 64%,white);box-shadow:0 0 6px #42eaff;

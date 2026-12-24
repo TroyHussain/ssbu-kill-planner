@@ -137,7 +137,7 @@ function createVortex(underlay) {
     try { init(); } catch (err) { console.warn('Using 2D vortex',err); return null; }
     canvas.hidden=true;
     underlay.after(canvas);
-    // An HDR ring on the sphere's edge: a flat 3x-white picture that CSS masks into the ring
+    // An HDR ring on the sphere's edge: a paper-white picture that CSS masks into the ring
     const rim = document.createElement('img');
     rim.className = 'sphere-rim';
     rim.alt = '';

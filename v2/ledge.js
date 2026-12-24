@@ -3,9 +3,31 @@
 (() => {
     // The frame, in game units: air past the ledge, ground below it, and Lucario's full hop (37.62) plus some headroom.
     // Height is drawn squashed so the view stays short.
-    const AIR=7, REACH=40, RIGHT=47, TOP=43, GROUND=10;
+    const AIR=7, REACH=Number(document.body.dataset.reach), RIGHT=53, TOP=43, GROUND=10;
+    // Chart distances, converted once for both the stage cuts and the pointer detent.
+    const ROLL_UNITS = 10;
+    const rolls = [
+        [4.35, ['Lucario']],
+        [4.05, ['Ganondorf','Wii Fit Trainer','Donkey Kong','Peach','Daisy','Little Mac']],
+        [3.9, ['Bowser','Zero Suit Samus','King K. Rool','Diddy Kong','Bayonetta']],
+        [3.8, ['Link','Falco','Mewtwo','Roy','Chrom','Mr. Game & Watch','Meta Knight','Charizard','King Dedede','Shulk','Incineroar']],
+        [3.7, ['Pikachu','Luigi','Jigglypuff','Marth','Lucina','Mega Man','Rosalina & Luma','PAC-MAN',
+            'Ridley','Mario','Captain Falcon','Sheik','Dr. Mario','R.O.B','Piranha Plant']],
+        [3.6, ['Samus','Dark Samus','Kirby','Zelda','Snake','Ivysaur','Sonic','Robin','Ryu','Ken','Corrin']],
+        [3.525, ['Pichu','Yoshi','Pit','Dark Pit','Olimar','Greninja','Mii Gunner']],
+        [3.425, ['Ness','Lucas','Ike','Palutena','Duck Hunt','Inkling','Joker']],
+        [3.25, ['Wario','Wolf','Cloud','Bowser Jr.','Mii Brawler','Simon','Richter','Mii Swordfighter']],
+        [3.025, ['Toon Link','Fox','Villager','Isabelle']],
+        [2.75, ['Ice Climbers','Young Link','Squirtle']]
+    ];
+    const rollByName=new Map();
+    for(const [value,names] of rolls){
+        for(const name of names) rollByName.set(name,Math.round(value*ROLL_UNITS));
+    }
+    const notches=[...new Set(rollByName.values())];
     // Platforms near the right ledge, from Data/Stages/ssbustagedata.json: left end x,y, right end x,y.
-    // Battlefield's top, Hollow Bastion's and Lylat's middle ones start further in than the frame shows.
+    // Left out because they end before the frame starts or sit above it: Battlefield's and Yoshi's top ones, Hollow
+    // Bastion's, Lylat's middle one and Town & City's center one.
     const PLATFORMS = {
         Battlefield: [[24.8,24.1,59.4,24.1]],
         'Small Battlefield': [[22.7,24.1,57.3,24.1]],
@@ -19,12 +41,13 @@
         'Northern Cave': [[58,24.1,93,24.1]]
     };
     const view=document.getElementById('ledge'), dist=document.getElementById('dist');
+    const opponent=document.getElementById('opp'), output=document.getElementById('dOut');
     const stage=document.getElementById('stage'), spot=view.querySelector('.spot');
     const wheel=document.getElementById('pct'), buttons=[...wheel.querySelectorAll('button')];
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const width=AIR+RIGHT;
     const across=d=>(d+AIR)/width*100;
-    let floor, height, drawn='';
+    let floor, height, drawn='', roll, ordinary=output.textContent;
 
     view.insertAdjacentHTML('afterbegin','<svg class="reach-scene" preserveAspectRatio="none" aria-hidden="true"></svg>'+
         '<div class="reach-marks" aria-hidden="true"></div>');
@@ -45,7 +68,19 @@
         // SVG y grows downward
         const x=d=>(d+AIR).toFixed(2), y=v=>(TOP-v).toFixed(2);
         const line=(list,drop)=>list.map(d=>x(d)+' '+y(floor(d)-drop));
-        const slab=[...line(corners,0),...line([...corners].reverse(),1.7)].join('L');
+        // Cut the same Vs out of both the plain and illuminated slab. Sample
+        // each lip separately where a slope changes inside the notch.
+        const rim=corners.filter(d=>!notches.some(n=>Math.abs(n-d)<=.52)).map(d=>[d,0]);
+        const point=([d,drop])=>x(d)+' '+y(floor(d)-drop);
+        let light='';
+        for(const d of notches){
+            const active=d===roll, half=active ? .52 : .36, depth=active ? 1.55 : .82;
+            const cut=[[d-half,0],[d,depth],[d+half,0]];
+            rim.push(...cut);
+            if(active) light='<path class="reach-cut" d="M'+cut.map(point).join('L')+'"/>';
+        }
+        rim.sort(([a],[b])=>a-b);
+        const slab=[...rim.map(point),...line([...corners].reverse(),1.7)].join('L');
         const inner=corners.filter(d=>d>2);
         const under=[x(1.4)+' '+y(floor(1.4)-1.7),...line(inner,1.7),x(RIGHT)+' '+y(bottom),x(9)+' '+y(bottom)].join('L');
         const facet=[x(4)+' '+y(floor(4)-1.7),...line(inner.filter(d=>d>4),1.7),x(RIGHT)+' '+y(floor(RIGHT)-3.6),x(13)+' '+y(bottom+2.4)].join('L');
@@ -58,10 +93,11 @@
             if(note) mark(note,(Math.max(near,-AIR)+Math.min(far,RIGHT))/2,y1-1.7,'reach-note');
         }
         for(const d of [10,20,30,40]) mark(d,d,bottom,'reach-tick');
+        if(roll!==undefined) mark('ROLL',roll,floor(roll)-1.7,'reach-roll');
         scene.setAttribute('viewBox','0 0 '+width+' '+height);
         scene.innerHTML='<defs><clipPath id="reachDone"><rect x="0" y="0" height="'+height+'"/></clipPath></defs>'+
             '<path fill="#16348c" d="M'+under+'Z"/><path fill="#2a5fc4" d="M'+facet+'Z"/>'+plats+
-            '<path fill="#4a86c9" d="M'+slab+'Z"/><path class="reach-done" clip-path="url(#reachDone)" d="M'+slab+'Z"/>';
+            '<path fill="#4a86c9" d="M'+slab+'Z"/><path class="reach-done" clip-path="url(#reachDone)" d="M'+slab+'Z"/>'+light;
         drawn=name;
     }
     function mark(text,d,v,kind){
@@ -85,8 +121,16 @@
     }
     let drag=null;
     function sync(){
-        if(drawn!==stage.value) drawStage();
-        dist.setAttribute('aria-valuetext',document.getElementById('dOut').textContent);
+        const next=rollByName.get(opponent.value);
+        if(drawn!==stage.value || roll!==next){
+            roll=next;
+            drawStage();
+        }
+        const parked=+dist.value===roll;
+        view.classList.toggle('at-roll',parked);
+        const text=parked?roll+' units · ledge roll':ordinary;
+        if(output.textContent!==text) output.textContent=text;
+        dist.setAttribute('aria-valuetext',text);
         if(drag?.axis!=='slide') place(+dist.value);
     }
     function choose(d){
@@ -98,6 +142,7 @@
     function reached(e){
         const box=view.getBoundingClientRect();
         const d=(e.clientX-drag.grip-box.left-view.clientLeft)/view.clientWidth*width-AIR;
+        if(roll!==undefined && roll<=REACH && Math.abs(d-roll)<=.9+1e-9) return roll;
         return Math.min(REACH,Math.max(0,d));
     }
 
@@ -241,7 +286,12 @@
     // Touch also reports lost capture on the original button when the view takes over.
     view.addEventListener('lostpointercapture',e=>{ if(e.target===view) end(e); });
 
-    document.addEventListener('spotchange',sync);
+    // The shared controller supplies the ordinary distance wording on each range change.
+    document.addEventListener('spotchange',()=>{
+        ordinary=output.textContent;
+        sync();
+    });
+    opponent.addEventListener('change',sync);
     pose(angle);
     sync();
 })();

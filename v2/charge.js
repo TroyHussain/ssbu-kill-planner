@@ -17,7 +17,30 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     heat.hidden=true;
     heat.src=new URL('aura-white.jpg',assetBase).href;
     canvas.after(heat);
-    const accents = createAuraAccents(canvas);
+    const silver=new URL('aura-silver.jpg',assetBase).href;
+    function lining(opacity){
+        const img=document.createElement('img');
+        img.className='sphere-silver';
+        img.hidden=true;
+        img.alt='';
+        img.src=silver;
+        img.style.opacity=opacity;
+        heat.after(img);
+        return img;
+    }
+    const edge=lining(1), falloff=lining(.45);
+    const buttons=document.querySelectorAll('#pct button');
+    const wheel=document.querySelector('#pct .steel')?.parentElement;
+    const fire=wheel && document.createElement('div');
+    const body=fire && document.createElement('canvas').getContext('2d');
+    if(fire){
+        fire.className='aura-fire';
+        fire.hidden=true;
+        fire.setAttribute('aria-hidden','true');
+        fire.append(body.canvas);
+        buttons[0].before(fire);
+    }
+    const accents = createAuraAccents(canvas,silver,fire);
     // Add light only to exposed gold on touch displays. The existing canvas
     // still supplies its glow, and remains the fallback until the image loads.
     const touch=matchMedia('(pointer: coarse)');
@@ -41,10 +64,9 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     const {sin,cos,PI,pow,min,max} = Math, tau = 2*PI;
     // The first three buttons charge. The last one ends the charge.
     const CANCEL_LEVEL=3, CANCEL_SECONDS=20/60;
-    const buttons=document.querySelectorAll('#pct button');
     const tiers = [
-        { radius:.34, power:1/3, spin:1.38, rate:.52, rim:.13, gold:0 },
-        { radius:.515, power:2/3, spin:1.8, rate:.77, rim:.26, gold:0 },
+        { radius:.41, power:1/3, spin:1.38, rate:.64, rim:.19, gold:0 },
+        { radius:.56, power:2/3, spin:1.8, rate:.86, rim:.31, gold:0 },
         { radius:.59, power:1, spin:2.55, rate:1, rim:.39, gold:.86 }
     ];
     let closing=null;
@@ -81,7 +103,21 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         ctx.fillStyle=fill;
         ctx.shadowColor=gold?'#ffbd3b':'#85edff';
         ctx.shadowBlur=dpr*r*(gold?.17:.12);
-        let path='M'+point(base,valley(0));
+        // Pull the same quadratic controls inward in CSS pixels. Where the
+        // light dies both paths coincide, so even the soft band disappears.
+        const light=.76*t+.33*sin(1.13*t);
+        const inset=min(100/r,9);
+        let path='', inner='', soft='';
+        function vertex(cmd,d,a,glint=0){
+            path+=cmd+point(d,a);
+            if(gold) return;
+            const ripple=.32*sin(3*a-1.6*t)+.24*cos(7*a+1.9*t);
+            const lit=max(0,cos(a-light)+ripple);
+            const width=min(3.5,lit*(2.45+glint))*inset;
+            inner+=cmd+point(d-width,a);
+            soft+=cmd+point(d-2.35*width,a);
+        }
+        vertex('M',base,valley(0));
         for(let i=0;i<count;i++) {
             const seed=i+(gold?71:9);
             const phi=phase*(.82+.34*rand(seed))+seed*2.47;
@@ -91,12 +127,19 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
             const rise=amplitude*(.05+.95*pulse)*(.73+.43*rand(seed+8));
             const tip=base+100*rise;
             const shoulder=(b-a)*.27;
-            path+='Q'+point(base,a+shoulder)+' '+point(tip,tipAngle);
-            path+='Q'+point(base,b-shoulder)+' '+point(base,b);
+            const glint=rise*5*max(0,-sin(phi));
+            vertex('Q',base,a+shoulder);
+            vertex(' ',tip,tipAngle,glint);
+            vertex('Q',base,b-shoulder);
+            vertex(' ',base,b);
         }
         path+='Z';
         ctx.fill(new Path2D(path));
-        if(!gold) heat.style.clipPath='path("'+path+'")';
+        if(!gold){
+            heat.style.clipPath='path("'+path+'")';
+            edge.style.clipPath='path(evenodd, "'+path+inner+'Z")';
+            falloff.style.clipPath='path(evenodd, "'+path+soft+'Z")';
+        }
         if(!goldLayer.hidden){
             // Subtract the exact moving white silhouette, including its tips.
             if(gold) goldFill.style.clipPath='path("'+path+'")';
@@ -151,6 +194,26 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         if(canvas.height!==height) canvas.height=height;
         ctx.setTransform(dpr,0,0,dpr,0,0);
     }
+    // The wheel translates with the stage. Subtract its live origin from
+    // the very same button box used for the fixed sphere, including on release.
+    function fitFire(rect,r,radius){
+        const box=wheel.getBoundingClientRect();
+        // Size for the unscaled chamber so a spin doesn't reallocate every frame.
+        const unit=box.width*.4*radius;
+        const width=Math.ceil(6*unit*dpr), height=Math.ceil(7*unit*dpr);
+        const sheet=body.canvas;
+        if(sheet.width!==width) sheet.width=width;
+        if(sheet.height!==height) sheet.height=height;
+        const x=width/(2*dpr), y=height/dpr-1.35*unit;
+        const left=rect.left+rect.width/2-box.left-x, top=rect.top+rect.height/2-box.top-y;
+        fire.style.width=width/dpr+'px';
+        fire.style.height=height/dpr+'px';
+        fire.style.transform='translate3d('+left+'px,'+top+'px,0)';
+        fire.style.maskImage='radial-gradient(circle at '+x+'px '+y+'px,transparent '+r*1.04+'px,black '+r*1.25+'px)';
+        body.setTransform(dpr,0,0,dpr,0,0);
+        body.clearRect(0,0,width/dpr,height/dpr);
+        body.translate(x,y);
+    }
     function draw() {
         const bounds=canvas.getBoundingClientRect();
         if(!bounds.width || !bounds.height) return;
@@ -177,10 +240,10 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         if(closing && u<1) closing.button.style.setProperty('--opening', rect.width*.7*scale+'px');
         // A local blue falloff behind the gusts separates them from the
         // snow without putting a wash over the black foreground or UI.
-        shade.hidden=index<1 || u===1;
+        shade.hidden=u===1;
         if(!shade.hidden){
-            shade.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+radius*(full?8:5.5)/200+')';
-            shade.style.opacity=(full?.74:.48)*(1-u*u*(3-2*u));
+            shade.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+radius*(full?8:index?5.5:4.2)/200+')';
+            shade.style.opacity=(full?.74:index?.61:.42)*(1-u*u*(3-2*u));
         }
         goldLayer.hidden=!full || u===1 || !touch.matches;
         const flare=sin(PI*charge)**4;
@@ -189,37 +252,40 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         const release=closing ? closing.age : 0;
         // The soft halo is its own element, behind the mountains' black (see style.css).
         halo.hidden=u===1;
-        halo.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+r*2.3/200+')';
+        halo.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+r*(full?2.3:2.6)/200+')';
         if (r>0 && flare>.01) {
             ctx.globalAlpha=flare*.86;
             glow(3.8*r,[[0,'#fff'],[.23,'#ecffff'],[.45,'#57e9ff91'],[1,'#0791ff00']]);
             ctx.globalAlpha=1;
         }
-        if(index>=1) {
-            const density=min(dpr,.76);
-            const width=Math.ceil(w*density), height=Math.ceil(h*density);
-            if(wind.canvas.width!==width) wind.canvas.width=width;
-            if(wind.canvas.height!==height) wind.canvas.height=height;
-            wind.setTransform(density,0,0,density,0,0);
-            wind.clearRect(0,0,width/density,height/density);
-            wind.translate(x,y);
-            wind.globalAlpha=accents.windOpacity;
-            accents.begin(density);
-            drawAuraWind(wind,attack,radius,full,max(w,h),accents,release);
-            ctx.drawImage(wind.canvas,-x,-y,width/density,height/density);
-        }
-        if(full && u<1) {
+        // All three charges keep their resting wind paths through frame 30.
+        const density=min(dpr,.76);
+        const width=Math.ceil(w*density), height=Math.ceil(h*density);
+        if(wind.canvas.width!==width) wind.canvas.width=width;
+        if(wind.canvas.height!==height) wind.canvas.height=height;
+        wind.setTransform(density,0,0,density,0,0);
+        wind.clearRect(0,0,width/density,height/density);
+        wind.translate(x,y);
+        accents.begin(density);
+        drawAuraWind(wind,attack,radius,index,max(w,h),accents,release);
+        ctx.drawImage(wind.canvas,-x,-y,width/density,height/density);
+        if(fire) fire.hidden=index<1 || u===1;
+        if(index>=1 && u<1) {
+            if(fire) fitFire(rect,r,tier.radius);
             accents.begin(dpr);
-            ctx.globalAlpha=1-u*u;
-            flames(ctx,t,radius,attack,accents,release);
-            ctx.globalAlpha*=accents.arcOpacity;
-            drawAuraLightning(ctx,t,radius,attack,accents,release);
+            const brush=body || ctx;
+            brush.globalAlpha=1-u*u;
+            flames(brush,t,radius,attack,accents,release,full,!!fire);
+            if(full){
+                ctx.globalAlpha=(1-u*u)*accents.arcOpacity;
+                drawAuraLightning(ctx,t,radius,attack,accents,release);
+            }
             ctx.globalAlpha=1;
         }
         accents.finish(x,y,r);
         if(u===1){
             core?.hide();
-            heat.hidden=true;
+            edge.hidden=falloff.hidden=heat.hidden=true;
             ctx.restore();
             return;
         }
@@ -228,9 +294,10 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         corona(r,t,false,tier.rim*(1+.5*snap)*pull,tier.rate);
         const shaded=core?.draw(x,y,r,t,tier.power,tier.spin);
         if(!shaded) fallback(r,t,tier);
-        heat.hidden=false;
+        edge.hidden=falloff.hidden=heat.hidden=false;
         heat.classList.toggle('ring-only',!shaded);
         heat.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+r/100+')';
+        edge.style.transform=falloff.style.transform=heat.style.transform;
         if(!goldLayer.hidden) goldLayer.style.transform=heat.style.transform;
         ctx.restore();
     }
@@ -253,7 +320,8 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         ctx.clearRect(0,0,w,h);
         core?.hide();
         accents.clear();
-        shade.hidden=goldLayer.hidden=halo.hidden=heat.hidden=true;
+        if(fire) fire.hidden=true;
+        shade.hidden=goldLayer.hidden=halo.hidden=edge.hidden=falloff.hidden=heat.hidden=true;
         hole(0,0,0);
     }
     function advance(dt){
@@ -265,7 +333,10 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
                 clear();
                 return;
             }
-            if(closing.age>=CANCEL_SECONDS && previous<CANCEL_SECONDS) restoreButton();
+            if(previous<CANCEL_SECONDS && closing.age+1e-9>=CANCEL_SECONDS){
+                closing.age=max(closing.age,CANCEL_SECONDS);
+                restoreButton();
+            }
         }
         elapsed+=dt;
         // The wind runs its own release clock. Freeze the tap flare.
@@ -326,7 +397,7 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
             endCancel();
             if(n===CANCEL_LEVEL && burst && enabled && !reduced.matches && tiers[level]){
                 closing={from:level,button:buttons[level],age:0,
-                    duration:level===0 ? CANCEL_SECONDS : drawAuraWind.releaseDuration};
+                    duration:drawAuraWind.releaseDuration};
                 closing.button.classList.add('releasing');
             }else{
                 attack=burst?0:1;

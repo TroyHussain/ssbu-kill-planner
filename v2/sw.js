@@ -1,6 +1,6 @@
 // A separate scope and cache keep upgrades independent of the original planner.
-const VERSION = '8813384bb5', PREFIX = 'ceru-v2-', CACHE = PREFIX + VERSION;
-const assets = ['index.html','app.webmanifest','cinzel.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2','aurora-hdr.jpg','aurora-black.png','aura-white.jpg','aura-gold.jpg','aurora-ice.jpg','aurora-plasma.jpg','aurora-arc.jpg','ui-ink.jpg','accents.js','style.css','ledge.css','app.js','ledge.js','charge.js','wind.js','vortex.js','lightning.js','flames.js',
+const VERSION = 'c1f16b4d61', PREFIX = 'ceru-v2-', CACHE = PREFIX + VERSION;
+const assets = ['index.html','app.webmanifest','cinzel.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2','aurora-hdr.jpg','aurora-black.png','aura-white.jpg','aura-silver.jpg','aura-gold.jpg','aurora-ice.jpg','aurora-plasma.jpg','aurora-arc.jpg','ui-ink.jpg','accents.js','style.css','ledge.css','app.js','ledge.js','charge.js','wind.js','vortex.js','lightning.js','flames.js',
     '../img/characters/lucario.png','dormant.webp', 'helmet.png', 'helmet-180.png', 'helmet-192.png','helmet-512.png',
     ...['formulas','knockback','killplanner-data','killplanner-core','ceruledgetrapping-core',
         'ceruledgetrapping-table','ceruledgetrapping'].map(name=>'../js/'+name+'.js')];

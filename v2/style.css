@@ -28,6 +28,8 @@ body{
     overflow:hidden;
 }
 .aura-ridge{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(100%)}
+.aura-fire{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.aura-fire canvas{display:block;width:100%;height:100%}
 .aura-ember{position:absolute;left:0;top:0;width:64px;height:64px;transform-origin:0 0;mask-repeat:no-repeat}
 .wind-shade,.sphere-gold{
     position:fixed;left:0;top:0;width:400px;height:400px;pointer-events:none;z-index:-1;
@@ -39,21 +41,22 @@ body{
     background:radial-gradient(closest-side,#19fdff,#077effde 45%,#0548f548 72%,#0011dd00);
 }
 .halo[hidden]{display:none}
-.sphere-core,.sphere-rim,.sphere-heat{position:fixed;left:0;top:0;pointer-events:none;z-index:-1}
-/* Keep both gain-map layers outside the SDR contrast filter. */
+.sphere-core,.sphere-rim,.sphere-heat,.sphere-silver{position:fixed;left:0;top:0;pointer-events:none;z-index:-1}
+/* Keep the gain maps outside the SDR contrast filter. */
+.sphere-silver{width:400px;height:400px}
 .sphere-heat{
     width:400px;height:400px;clip-path:circle(25%);
-    mask-image:radial-gradient(closest-side,#000 54%,#000d 64%,#0005 79%,transparent 89%);
+    mask-image:radial-gradient(closest-side,#000 68%,#000d 75%,#0005 82%,transparent 89%);
 }
 .sphere-heat.ring-only{
-    mask-image:radial-gradient(closest-side,transparent 45%,#000 49%,#000 55%,#0008 72%,transparent 85%);
+    mask-image:radial-gradient(closest-side,transparent 45%,#000 49%,#000 68%,#0008 78%,transparent 85%);
 }
 .sphere-rim{
     width:288px;height:288px;margin:0;
     mask-image:radial-gradient(closest-side,transparent 60%,#0009 64%,#000 66%,#000b 69%,#0002 77%,transparent 86%);
 }
 .sphere-rim[hidden]{display:none}
-#aura,.sphere-core,.halo{filter:contrast(1.12) saturate(1.25)}
+#aura,.sphere-core,.halo,.aura-fire canvas{filter:contrast(1.12) saturate(1.25)}
 main{
     max-width:1270px;margin:auto;min-height:100svh;display:grid;
     grid-template-columns:.97fr 1.03fr;align-content:center;align-items:center;gap:6%;padding:44px max(5%,env(safe-area-inset-right)) 44px max(5%,env(safe-area-inset-left));
