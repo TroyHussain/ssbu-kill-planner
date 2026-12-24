@@ -133,9 +133,21 @@ q{
 [data-l="150"] q{opacity:1;transition:none}
 .pct{grid-template-columns:repeat(4,1fr);gap:2.4cqw}
 .pct button{
-    position:relative;height:max(46px,14cqw);padding:0;font:600 8.1cqw/1 var(--face);
+    position:relative;width:100%;min-width:0;aspect-ratio:1;border-radius:50%;padding:0;font:600 7.45cqw/1 var(--face);
     color:var(--ice);transition:border-color .15s,box-shadow .15s;
 }
+
+/* Four softly shaded stills from the active vortex, shared with the closing mask. */
+.pct button:nth-child(2){--frame:33.3333%}
+.pct button:nth-child(3){--frame:66.6667%}
+.pct button:nth-child(4){--frame:100%}
+.pct button[aria-pressed=false]:not(.releasing),.pct button.releasing::before{
+    border-radius:50%;border-color:#6687a7;
+    background:radial-gradient(circle at 45% 39%,#02081455 24%,transparent 53%,#000a 74%),
+        #070e1b url(dormant.webp) var(--frame,0%) center / 400% 100% no-repeat;
+    box-shadow:inset 0 1px 2px #c3e3ff66,inset 0 -3px 6px #0009,0 3px 8px #0009;
+}
+.pct button[aria-pressed=false]:not(.releasing):hover{border-color:var(--cyan)}
 .pct small{font-size:.57em;margin-left:.45cqw;font-weight:500}
 .pct [aria-pressed=true]{
     color:white;border-color:#93f9ff;background:radial-gradient(ellipse at 50% 120%,#008ec0,#113975 68%,#0c2d59);
@@ -168,10 +180,11 @@ q{
     box-shadow:0 14px 42px #000000a0;
 }
 .board{overflow:hidden;position:relative}
+.board table{background:#000}
 .board:before{
     position:absolute;content:"";top:0;left:10%;width:80%;height:1px;
     background:linear-gradient(90deg,transparent,#91f5ff,transparent);
-    box-shadow:0 0 15px 1px #2999ef94;
+
 }
 table{width:100%;border-collapse:collapse;table-layout:fixed;font:600 5.45cqw/1 var(--face);font-variant-numeric:tabular-nums}
 th{font-weight:600}
