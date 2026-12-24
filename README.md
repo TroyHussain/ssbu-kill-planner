@@ -5,6 +5,7 @@ the ledge, for any opponent and stage, with and without DI. Works offline and in
 then Add to Home Screen).
 
 - [CeruLedgetrapping](ceruledgetrapping.html) — Lucario's ledge kills with Aura Sphere effects
+- [CeruLedgetrapping 0–150](ceruledgetrapping-0-150.html) — the same with Lucario at 0 / 50 / 100 / 150%
 - [CeruLedgetrapping V1](ceruledgetrapping-v1.html) — original version
 - [Marth Kill Planner](marthplanner.html)
 - [Lucario Kill Planner](killplanner.html)

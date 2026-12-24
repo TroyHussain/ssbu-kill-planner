@@ -1,7 +1,7 @@
 {
-  "name": "CeruLedgetrapping 30–160",
-  "short_name": "CeruLedge 30–160",
-  "start_url": "ceruledgetrapping-30-160.html",
+  "name": "CeruLedgetrapping 0–150",
+  "short_name": "CeruLedge 0–150",
+  "start_url": "ceruledgetrapping-0-150.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#000000",
