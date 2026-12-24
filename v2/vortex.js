@@ -147,6 +147,12 @@ function createVortex(underlay) {
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();canvas.hidden=rim.hidden=true;});
     canvas.addEventListener('webglcontextrestored',init);
     return {
+        // The giant sphere needs more pixels than the one on the wheel.
+        resize(size=288){
+            if(canvas.width===size) return;
+            canvas.width=canvas.height=size;
+            gl.viewport(0,0,size,size);
+        },
         hide(){ canvas.hidden=rim.hidden=true; },
         draw(x,y,r,t,strength,turns) {
             if (gl.isContextLost()) return false;

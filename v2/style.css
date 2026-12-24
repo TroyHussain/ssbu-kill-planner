@@ -168,16 +168,20 @@ q{
 .pct button.releasing span{position:relative}
 /* Keep the selected value unmistakable after the charge cuts out. */
 [data-l="150"] .pct button{transition:none}
+/* The last orb is a clear pebble: glass edge, one bright glint, light pooled at the bottom. */
+.pct button:nth-of-type(4):not(.releasing),.pct button:nth-of-type(4).releasing::before{
+    border:1px solid #e6fbffb0;
+    background:radial-gradient(ellipse 34% 17% at 35% 17%,#fffffff2,#ffffff59 55%,transparent),
+        radial-gradient(ellipse 58% 30% at 60% 94%,#d9fbff9c,transparent),
+        radial-gradient(circle,transparent 52%,#c9f4ff2e 63%,#effdff70 71%);
+    box-shadow:inset 0 2px 5px #ffffff80,inset 0 -5px 10px #b9f3ff5c,inset 0 0 0 2px #ffffff1c,0 5px 12px #00081a8c;
+    backdrop-filter:blur(1.5px) brightness(1.12) saturate(1.2);-webkit-backdrop-filter:blur(1.5px) brightness(1.12) saturate(1.2);
+}
 [data-l="150"] .pct button[aria-pressed=true]:not(.releasing){
-    color:#061730;font-weight:700;border-color:#efffff;
-    background:linear-gradient(165deg,#fff 1%,#cef8ff 43%,#70d6ff);
-    box-shadow:inset 0 -2px 0 #3994d7,0 3px 9px #000a;
+    color:white;font-weight:700;-webkit-text-stroke:.16em #031332;paint-order:stroke fill;text-shadow:0 2px 6px #000;
 }
-/* The same white face closes over the sphere as it collapses. */
-[data-l="150"] .pct button.releasing::before{border-color:#efffff;
-    background:linear-gradient(165deg,#fff 1%,#cef8ff 43%,#70d6ff);
-    box-shadow:inset 0 -2px 0 #3994d7,0 3px 9px #000a;
-}
+/* Three taps on it: the giant sphere passes in front of the page and never blocks a tap. */
+.giant-aura :is(#aura,.sphere-core,.sphere-rim,.sphere-heat,.sphere-silver),.giant-aura .sphere-gold{z-index:9}
 :is(select,button,summary,input):focus-visible{outline:2px solid white;outline-offset:4px}
 .board,.adv{
     border:1px solid transparent;border-radius:14px;
