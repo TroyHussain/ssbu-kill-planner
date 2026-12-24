@@ -1,10 +1,11 @@
-// CeruLedgetrapping UI: opponent, stage, one of four Lucario percents, one table.
+// CeruLedgetrapping UI: opponent, stage, one of four Lucario percents (whatever the page's buttons say), one table.
 // At the default spot the numbers come straight from the shipped table (ceruledgetrapping-table.js), so they show at
 // once. Any other distance is worked out on the device with the same code that built the table.
 (function () {
 	'use strict';
 	const Ceru = CeruCore, $id = id => document.getElementById(id);
-	const PERCENTS = [0, 50, 100, 150];
+	const PERCENTS = [...$id('pct').querySelectorAll('button')].map(b => +b.value);
+	const LOOKS = ['0', '50', '100', '150'];   // what the stylesheets call the first to fourth button, whatever its percent
 	const KEY = document.body.dataset.settingsKey || 'ceruledgetrapping.settings';
 
 	// V2 drops moves that need more than this (the opponent's percent) to kill; 0 shows every move
@@ -120,7 +121,7 @@
 		state.L = L;
 		const l = PERCENTS.indexOf(L);
 		$id('pct').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.value === L));
-		$id('app').dataset.l = L;
+		$id('app').dataset.l = LOOKS[l];
 		document.documentElement.style.setProperty('--aura', state.fx ? l / 3 : 0);
 		aura.level(l, byHand);
 		render(byHand); save();
