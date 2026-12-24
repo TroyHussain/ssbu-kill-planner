@@ -2,7 +2,7 @@
 // open with no connection. Serves the saved copy at once. An update downloads as one complete set, then
 // any open page reloads itself into it. Other pages in this folder are left alone.
 // tools/build_site.py replaces 'dev' with a hash of the site's files, so every publish is a new version
-const VERSION = '750db3f5a4', PREFIX = 'kill-planner-', CACHE = PREFIX + VERSION;
+const VERSION = 'ff8687c2a2', PREFIX = 'kill-planner-', CACHE = PREFIX + VERSION;
 const ASSETS = ['killplanner.html', 'killplanner.webmanifest', 'marthplanner.html', 'marthplanner.webmanifest', 'js/formulas.js',
 	'js/knockback.js', 'js/killplanner-data.js', 'js/killplanner-core.js', 'js/killplanner-chart.js', 'js/killplanner.js',
 	'js/marthplanner.js', 'img/killplanner-180.png', 'img/killplanner-512.png', 'img/marthplanner-180.png', 'img/marthplanner-512.png',

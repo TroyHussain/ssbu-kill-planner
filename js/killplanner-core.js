@@ -12,7 +12,7 @@
 var KPCore = (function () {
 	'use strict';
 
-	const VERSION = 'core-9';   // bump when the physics or formula changes, so stored tables are recomputed
+	const VERSION = 'core-10';   // bump when the physics or formula changes, so stored tables are recomputed
 	const FRESH = 1.05, SH_MULT = 0.85, ONE_V_ONE = 1.2;
 	const KB_GRID = Array.from({ length: 231 }, (_, i) => 40 + 2 * i);
 
@@ -35,13 +35,14 @@ var KPCore = (function () {
 		{ id: 'espeed', label: 'Extreme Speed', family: 7, move: M.espeed, dash: [10, 3, 2, 3] }
 	];
 	// Gives each variant its launch class and combo (the class plus the starting height). Any attacker's move set
-	// goes through this; variants with the same launch angle and airborne state share their physics.
+	// goes through this; variants with the same launch angle and airborne state share their physics. `ahead`: a throw
+	// that lets go this many units further out than where the opponent was standing.
 	function makeSet(variants) {
 		const classes = {};
 		variants.forEach(v => {
 			v.cls = v.move.angle + (v.height ? 'a' : 'g');
 			classes[v.cls] = { angle: v.move.angle, aerial: !!v.height };
-			v.combo = v.cls + '@' + (v.height || 0);
+			v.combo = v.cls + '@' + (v.height || 0) + (v.ahead ? '+' + v.ahead : '');
 		});
 		return { VARIANTS: variants, CLASSES: classes, COMBOS: [...new Set(variants.map(v => v.combo))] };
 	}
@@ -80,11 +81,12 @@ var KPCore = (function () {
 	// One free flight from (0,0): a lean copy of Distance's loop with no stage (same arithmetic and rounding,
 	// verified bit-identical). Returns the features Distance's KO check uses: furthest right, furthest left,
 	// highest, lowest, and highest point while still rising at launch speed >= 2.4.
-	// opts.whole (not used by the pages, see MODEL): also follow the flight after hitstun ends, until the opponent
-	// stops moving out and up. By default the KO check stops at the end of hitstun, like the calculator's.
+	// opts.whole: also follow the flight after hitstun ends, until the opponent stops moving out and up. Without it
+	// the KO check stops at the end of hitstun, like the calculator's.
 	// The lowest and leftmost points stay hitstun-only: after hitstun, falling or drifting back toward the stage
 	// ends in a recovery or a landing, not a KO. opts.drift: after hitstun the opponent holds
 	// toward the stage (-x), accelerating by their air acceleration up to their air speed.
+	// opts.ownSpeed: judge the 2.4 rule by each position's own launch speed (see the end of the function).
 	function flight(kb, cls, stick, a, opts) {
 		const whole = !!(opts && opts.whole), drift = whole && !!opts.drift;
 		const k = new Knockback(kb, cls.angle, a.gravity, a.dftGravity, cls.aerial, false, false, 0, false, stick, 1);
@@ -99,7 +101,7 @@ var KPCore = (function () {
 		let px = 0, py = 0, cy = 0, cx = 0, g = 0, fg = 0;
 		const xs = [0], ys = [0], vs = [], vr = [ly];   // vr: the vertical launch speed each recorded position moved with
 		for (let i = 0; i < limit; i++) {
-			const free = whole && xs.length > H + 1;   // hitstun is over
+			const free = whole && i >= rawH;   // hitstun is over: this frame's movement is the first they control
 			if (free) {
 				if (drift) cx = Math.max(cx - a.airAccel, -a.airSpeed);
 				// Stop once x and y can never increase again, past the speed-up frames (which only record some
@@ -123,24 +125,27 @@ var KPCore = (function () {
 			if (!(i + 1 < su.length && k.tumble) || GetFrameWithSpeedUp(su, i) === i) { xs.push(fix6(px)); ys.push(fix6(py)); vr.push(vMove); }
 		}
 		vs.push(ly);
-		const anyTop = H < (2.4 / 0.03) * 0.4, last = whole ? xs.length - 1 : H;
+		const own = !!(opts && opts.ownSpeed), anyTop = (own ? rawH : H) < (2.4 / 0.03) * 0.4, last = whole ? xs.length - 1 : H;
 		let xMax = -Infinity, xMin = Infinity, yMax = -Infinity, yMin = Infinity, y24 = -Infinity;
 		for (let i = 0; i <= last && i < xs.length; i++) {
 			const x = xs[i], y = ys[i];
 			if (x > xMax) xMax = x; if (y > yMax) yMax = y;
 			if (i <= H && x < xMin) xMin = x;
 			if (i <= H && y < yMin) yMin = y;
-			// During hitstun, the engine's pairing: recorded position i with the speed of simulated frame i (which runs
-			// ahead of the recorded frames during speed-up). After hitstun, each position's own speed.
-			if ((anyTop || (i <= H ? vs[i] : vr[i]) >= 2.4) && y > y24) y24 = y;
+			// The calculator pairs recorded position i with the speed of simulated frame i. Speed-up skips recording some
+			// positions but no speeds, so it checks a much earlier, faster speed (3.06 where it's really 1.81) and calls
+			// top KOs too soon. ownSpeed pairs each position with the speed it was reached at, as the game does.
+			if ((anyTop || (own || i > H ? vr[i] : vs[i]) >= 2.4) && y > y24) y24 = y;
 		}
 		return [xMax, xMin, yMax, yMin, y24];
 	}
-	// The KO rule the pages use, per DI mode: the calculator's own (a KO only counts during hitstun). core-8 also
-	// counted momentum after hitstun ({ whole: true }, plus { drift: true } for 'b'); the user's in-game tests
-	// (2026-12-23) found those sideways kill percents too low.
+	// ENGINE: the calculator's own KO rule, kept for checking this file against it.
+	// MODEL: the rule the pages use, per DI mode, fitted to 48 in-game kill percents (2026-12-23, CLAUDE.md scenario
+	// 19): launch momentum still kills after hitstun, while the opponent drifts back at their own air acceleration, and
+	// the top blast zone needs a true launch speed of 2.4. The DI mode only sets the stick during the launch.
 	const ENGINE = { whole: false };
-	const MODEL = { n: ENGINE, b: ENGINE };
+	const GAME = { whole: true, drift: true, ownSpeed: true };
+	const MODEL = { n: GAME, b: GAME };
 
 	// Distance's KO test for a flight's features from start (x0, y0): side or bottom blast zone, above the top
 	// blast zone by 30, or above it while still rising at >= 2.4.

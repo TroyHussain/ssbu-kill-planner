@@ -142,7 +142,7 @@
             <li>Every character is a point. The opponent is launched toward the ledge they're near. Bair, dair, ftilt, dash attack, utilt and Extreme Speed hit them standing on the floor (not crouching). Uair and fair hit them in the air at Lucario's short hop (18.19), full hop (37.62) or double-jump (75.24) height.</li>
             <li>Short-hop aerials deal ×0.85 damage. In this engine that only lowers the damage added to the opponent's percent, so short hop costs a couple of percent, not 15%.</li>
             <li>Strongest hitbox of each move: bair 14% sweetspot, uair 11% (frame 10), dair landing hit after the 5% first hit, ftilt launcher after the 4% first hit, dash attack early 10% hitbox, fair 6%, utilt 6% hitbox, Extreme Speed 6% (ground and air versions are identical). The opponent's percent is measured before the move starts.</li>
-            <li>A KO counts when the opponent crosses a blast zone before hitstun ends, the calculator's own rule, which matched in-game testing best. <b>No DI</b>: the opponent does nothing. <b>Optimal DI</b>: their best survival DI (every stick angle, to 1°).</li>
+            <li>KOs follow in-game testing: launch momentum still kills after hitstun, while the opponent drifts back to the stage, and a KO off the top needs a launch speed of 2.4. <b>No DI</b>: the opponent holds nothing during the launch. <b>Optimal DI</b>: their best survival DI (every stick angle, to 1°).</li>
             <li>How it's fast: a launch's flight depends only on its knockback, angle, the opponent's gravity and fall speed, and DI. So each opponent's flights are simulated once, the knockback needed to KO is read off them for every position, and the kill percent is solved from the knockback formula. It matches the full engine to within 0.04%.</li>
             <li>Engine limits: no character hurtbox or ECB, and moving or transforming stage parts use their default layout.</li>
         </ul>
@@ -154,12 +154,12 @@
     </section>
 </main>
 
-<script src="js/formulas.js?v=750db3f5a4"></script>
-<script src="js/knockback.js?v=750db3f5a4"></script>
-<script src="js/killplanner-data.js?v=750db3f5a4"></script>
-<script src="js/killplanner-core.js?v=750db3f5a4"></script>
-<script src="js/killplanner-chart.js?v=750db3f5a4"></script>
-<script src="js/killplanner.js?v=750db3f5a4"></script>
+<script src="js/formulas.js?v=ff8687c2a2"></script>
+<script src="js/knockback.js?v=ff8687c2a2"></script>
+<script src="js/killplanner-data.js?v=ff8687c2a2"></script>
+<script src="js/killplanner-core.js?v=ff8687c2a2"></script>
+<script src="js/killplanner-chart.js?v=ff8687c2a2"></script>
+<script src="js/killplanner.js?v=ff8687c2a2"></script>
 <script>
     // Installed-app support: keep the files on the device (needs http(s); skipped when opened as a file)
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('killplanner-sw.js');
