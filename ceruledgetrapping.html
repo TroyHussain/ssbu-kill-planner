@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="v2/crest-180.png" />
     <link rel="icon" href="v2/crest-180.png" type="image/png" />
     <meta name="theme-color" content="#000000" />
-    <link rel="stylesheet" href="v2/style.css?v=b9e474b117">
+    <link rel="stylesheet" href="v2/style.css?v=c6a5cc9702">
 </head>
 <body data-worker="killplanner-sw.js" data-legacy-key="ceruledgetrapping.settings" id="app" data-settings-key="ceruledgetrapping.v2.settings" data-open-percent="50" data-hide-over="150">
 <!-- Keep the broad halo behind the mountains and the moving strokes in front. -->
@@ -29,10 +29,13 @@
         <svg class="crest" aria-hidden="true" viewBox="0 0 300 44">
           <defs>
             <linearGradient id="edge"><stop stop-color="#74dfff" stop-opacity="0"/><stop offset=".5" stop-color="#90f9ff"/><stop offset="1" stop-color="#74dfff" stop-opacity="0"/></linearGradient>
+            <!-- Key out the supplied emblem's black matte while retaining its dark violet outline. -->
+            <filter id="helmet-matte" color-interpolation-filters="sRGB">
+              <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 7 0 0"/>
+            </filter>
           </defs>
           <path fill="url(#edge)" d="M0 22 120 21 129 22 120 23ZM300 22 180 21 171 22 180 23Z"/>
-          <path fill="#76e7ff" d="M150 0 155 21 150 32 145 21Z M130 10 143 19 149 38 139 28Z M170 10 157 19 151 38 161 28Z M124 22l4-3 4 3-4 3ZM168 22l4-3 4 3-4 3Z"/>
-          <path fill="#fff" d="M150 6 152 21 150 27 148 21Z"/>
+          <image href="v2/helmet.png" x="128" y="0" width="44" height="44" filter="url(#helmet-matte)"/>
         </svg>
         <h1 aria-label="CeruLedgetrapping"><span>CeruLedge</span><span>Trapping</span></h1>
       </div>
@@ -83,19 +86,19 @@
   </div>
 </main>
 
-<script src="js/formulas.js?v=b9e474b117"></script>
-<script src="js/knockback.js?v=b9e474b117"></script>
-<script src="js/killplanner-data.js?v=b9e474b117"></script>
-<script src="js/killplanner-core.js?v=b9e474b117"></script>
-<script src="js/ceruledgetrapping-core.js?v=b9e474b117"></script>
-<script src="js/ceruledgetrapping-table.js?v=b9e474b117"></script>
-<script src="v2/vortex.js?v=b9e474b117"></script>
-<script src="v2/flames.js?v=b9e474b117"></script>
-<script src="v2/lightning.js?v=b9e474b117"></script>
-<script src="v2/wind.js?v=b9e474b117"></script>
-<script src="v2/accents.js?v=b9e474b117"></script>
-<script src="v2/charge.js?v=b9e474b117"></script>
-<script src="js/ceruledgetrapping.js?v=b9e474b117"></script>
-<script src="v2/app.js?v=b9e474b117"></script>
+<script src="js/formulas.js?v=c6a5cc9702"></script>
+<script src="js/knockback.js?v=c6a5cc9702"></script>
+<script src="js/killplanner-data.js?v=c6a5cc9702"></script>
+<script src="js/killplanner-core.js?v=c6a5cc9702"></script>
+<script src="js/ceruledgetrapping-core.js?v=c6a5cc9702"></script>
+<script src="js/ceruledgetrapping-table.js?v=c6a5cc9702"></script>
+<script src="v2/vortex.js?v=c6a5cc9702"></script>
+<script src="v2/flames.js?v=c6a5cc9702"></script>
+<script src="v2/lightning.js?v=c6a5cc9702"></script>
+<script src="v2/wind.js?v=c6a5cc9702"></script>
+<script src="v2/accents.js?v=c6a5cc9702"></script>
+<script src="v2/charge.js?v=c6a5cc9702"></script>
+<script src="js/ceruledgetrapping.js?v=c6a5cc9702"></script>
+<script src="v2/app.js?v=c6a5cc9702"></script>
 </body>
 </html>
