@@ -46,9 +46,9 @@
     width:max(100%,62px);aspect-ratio:1;border-radius:50%;
 }
 .reach-view.dragging,.dragging .pct,.dragging .pct button{cursor:grabbing}
-/* The aperture stays at six o'clock. A second opening follows a travelling or closing sphere. */
+/* The aperture stays at six o'clock. A second opening follows a travelling sphere. */
 .steel,.cylinder,.spin-hint{position:absolute;inset:0;pointer-events:none}
-.pct:has(.releasing) .steel{--aperture:var(--closing)}
+.pct:has(.releasing) .steel{--aperture:50% 80%}
 .steel{
     mask-image:radial-gradient(circle calc(.272 * var(--size)) at 50% 80%,transparent 85%,black 108%),
         radial-gradient(circle calc(.272 * var(--size)) at var(--aperture,var(--light)),transparent 85%,black 108%);

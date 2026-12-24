@@ -161,7 +161,6 @@
             button.style.transform='translate(-50%,-50%) translate('+x*75+'%,'+y*75+'%) scale('+scale+')';
             const center=(50+x*30)+'% '+(50+y*30)+'%';
             if(button.matches('[aria-pressed=true]')) wheel.style.setProperty('--light',center);
-            if(button.classList.contains('releasing')) wheel.style.setProperty('--closing',center);
         });
     }
     function load(i){

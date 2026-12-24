@@ -1,5 +1,5 @@
 // V2 renderer for the calculator's level / enabled / step interface.
-// A shield cancel collapses at the old button while 150% is already selected.
+// A shield cancel collapses in the wheel's active slot, on the last button as it loads.
 // Use the factory name expected by the shared UI, including cached V1 clients.
 window.AuraSmoke = function AuraSphere(canvas, {source}) {
     const ctx = canvas.getContext('2d');
@@ -214,17 +214,23 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         body.clearRect(0,0,width/dpr,height/dpr);
         body.translate(x,y);
     }
+    // The active slot sits still at six o'clock while the last button turns into it.
+    function slot(){
+        if(!wheel) return closing.button.getBoundingClientRect();
+        const box=wheel.getBoundingClientRect(), size=box.width*.4;
+        return {left:box.left+box.width*.5-size/2,top:box.top+box.height*.8-size/2,width:size,height:size};
+    }
     function draw() {
         const bounds=canvas.getBoundingClientRect();
         if(!bounds.width || !bounds.height) return;
         fitSurface(bounds);
-        const rect=closing ? closing.button.getBoundingClientRect() : source();
+        const rect=closing ? slot() : source();
         const x=rect.left-bounds.left+rect.width/2, y=rect.top-bounds.top+rect.height/2;
         ctx.clearRect(0,0,w,h);
         const index=closing ? closing.from : level;
         const tier=tiers[index], full=index===2, t=elapsed;
         // Keep a target for the last gusts. The core stays open for six
-        // frames, then closes smoothly over the previous selection.
+        // frames, then closes smoothly in the active slot.
         const u=closing ? min(1,closing.age/CANCEL_SECONDS) : 0;
         const pinch=max(0,(u-.3)/.7);
         const scale=1-pinch*pinch*(3-2*pinch);
@@ -396,7 +402,7 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
             if(burst && n===CANCEL_LEVEL && level===n) return;
             endCancel();
             if(n===CANCEL_LEVEL && burst && enabled && !reduced.matches && tiers[level]){
-                closing={from:level,button:buttons[level],age:0,
+                closing={from:level,button:buttons[n],age:0,
                     duration:drawAuraWind.releaseDuration};
                 closing.button.classList.add('releasing');
             }else{

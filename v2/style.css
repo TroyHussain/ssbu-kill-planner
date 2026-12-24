@@ -168,8 +168,13 @@ q{
 .pct button.releasing span{position:relative}
 /* Keep the selected value unmistakable after the charge cuts out. */
 [data-l="150"] .pct button{transition:none}
-[data-l="150"] .pct button[aria-pressed=true]{
+[data-l="150"] .pct button[aria-pressed=true]:not(.releasing){
     color:#061730;font-weight:700;border-color:#efffff;
+    background:linear-gradient(165deg,#fff 1%,#cef8ff 43%,#70d6ff);
+    box-shadow:inset 0 -2px 0 #3994d7,0 3px 9px #000a;
+}
+/* The same white face closes over the sphere as it collapses. */
+[data-l="150"] .pct button.releasing::before{border-color:#efffff;
     background:linear-gradient(165deg,#fff 1%,#cef8ff 43%,#70d6ff);
     box-shadow:inset 0 -2px 0 #3994d7,0 3px 9px #000a;
 }
