@@ -13,35 +13,38 @@
     --face:Barlow,"Arial Narrow",system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
+/* The page scrolls here, so the body can clip the aura where it hangs past the page. */
+html{overflow-x:hidden}
 body{
+    position:relative;overflow:hidden;overflow:clip;
     -webkit-text-size-adjust:100%;text-size-adjust:100%;
     margin:0;background:var(--night);color:var(--ice);isolation:isolate;
     font:500 16px/1.4 var(--face);-webkit-tap-highlight-color:transparent;
 }
-.sky,#aura{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+/* The aura belongs to the page, not the screen: it scrolls together with the wheel, and charge.js slides this
+   screen-sized sheet along as the page moves. */
+#aura,.aura-accent{position:absolute;left:0;top:0;width:100%;height:100vh;pointer-events:none;z-index:-1}
 /* The HDR photo and the mountains' pure black on top of it, placed identically (tools/build_hdr_background.py) */
 .sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:6% 50%}
 .ink{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:6% 50%;pointer-events:none;z-index:-1}
 /* Only the diffuse halo sits behind the black. Thin strokes cross the silhouette. */
-.aura-accent{
-    position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;
-    overflow:hidden;
-}
+.aura-accent{overflow:hidden}
 .aura-ridge{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(100%)}
 .aura-fire{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .aura-fire canvas{display:block;width:100%;height:100%}
 .aura-ember{position:absolute;left:0;top:0;width:64px;height:64px;transform-origin:0 0;mask-repeat:no-repeat}
 .wind-shade,.sphere-gold{
-    position:fixed;left:0;top:0;width:400px;height:400px;pointer-events:none;z-index:-1;
+    position:absolute;left:0;top:0;width:400px;height:400px;pointer-events:none;z-index:-1;
 }
 .wind-shade{background:radial-gradient(closest-side,#00165e 5%,#021035bd 48%,#020c2b00)}
 .sphere-gold img{display:block;width:100%;height:100%}
 .halo{
-    position:fixed;left:0;top:0;width:400px;height:400px;pointer-events:none;z-index:-1;
+    position:absolute;left:0;top:0;width:400px;height:400px;pointer-events:none;z-index:-1;
     background:radial-gradient(closest-side,#19fdff,#077effde 45%,#0548f548 72%,#0011dd00);
 }
 .halo[hidden]{display:none}
-.sphere-core,.sphere-rim,.sphere-heat,.sphere-silver{position:fixed;left:0;top:0;pointer-events:none;z-index:-1}
+.sphere-core,.sphere-rim,.sphere-heat,.sphere-silver{position:absolute;left:0;top:0;pointer-events:none;z-index:-1}
 /* Keep the gain maps outside the SDR contrast filter. */
 .sphere-silver{width:400px;height:400px}
 .sphere-heat{
@@ -168,20 +171,19 @@ q{
 .pct button.releasing span{position:relative}
 /* Keep the selected value unmistakable after the charge cuts out. */
 [data-l="150"] .pct button{transition:none}
-/* The last orb is a clear pebble: glass edge, one bright glint, light pooled at the bottom. */
-.pct button:nth-of-type(4):not(.releasing),.pct button:nth-of-type(4).releasing::before{
-    border:1px solid #e6fbffb0;
+/* Loaded, the last orb turns into a clear pebble: glass edge, one bright glint, light pooled at the bottom.
+   The same glass closes over the sphere as it collapses. */
+[data-l="150"] .pct button[aria-pressed=true]:not(.releasing),[data-l="150"] .pct button.releasing::before{
+    border-color:#e6fbffb0;
     background:radial-gradient(ellipse 34% 17% at 35% 17%,#fffffff2,#ffffff59 55%,transparent),
         radial-gradient(ellipse 58% 30% at 60% 94%,#d9fbff9c,transparent),
         radial-gradient(circle,transparent 52%,#c9f4ff2e 63%,#effdff70 71%);
     box-shadow:inset 0 2px 5px #ffffff80,inset 0 -5px 10px #b9f3ff5c,inset 0 0 0 2px #ffffff1c,0 5px 12px #00081a8c;
-    backdrop-filter:blur(1.5px) brightness(1.12) saturate(1.2);-webkit-backdrop-filter:blur(1.5px) brightness(1.12) saturate(1.2);
+    -webkit-backdrop-filter:blur(1.5px) brightness(1.12) saturate(1.2);backdrop-filter:blur(1.5px) brightness(1.12) saturate(1.2);
 }
 [data-l="150"] .pct button[aria-pressed=true]:not(.releasing){
     color:white;font-weight:700;-webkit-text-stroke:.16em #031332;paint-order:stroke fill;text-shadow:0 2px 6px #000;
 }
-/* Three taps on it: the giant sphere passes in front of the page and never blocks a tap. */
-.giant-aura :is(#aura,.sphere-core,.sphere-rim,.sphere-heat,.sphere-silver),.giant-aura .sphere-gold{z-index:9}
 :is(select,button,summary,input):focus-visible{outline:2px solid white;outline-offset:4px}
 .board,.adv{
     border:1px solid transparent;border-radius:14px;

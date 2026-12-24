@@ -2,12 +2,12 @@
 // open with no connection. Serves the saved copy at once. An update downloads as one complete set, then
 // any open page reloads itself into it. Other pages in this folder are left alone.
 // tools/build_site.py replaces 'dev' with a hash of the site's files, so every publish is a new version
-const VERSION = '8e4f5a2e49', PREFIX = 'kill-planner-', CACHE = PREFIX + VERSION;
+const VERSION = '81f0f2da98', PREFIX = 'kill-planner-', CACHE = PREFIX + VERSION;
 const ASSETS = ['killplanner.html', 'killplanner.webmanifest', 'marthplanner.html', 'marthplanner.webmanifest', 'js/formulas.js',
 	'js/knockback.js', 'js/killplanner-data.js', 'js/killplanner-core.js', 'js/killplanner-chart.js', 'js/killplanner.js',
 	'js/marthplanner.js', 'img/killplanner-180.png', 'img/killplanner-512.png', 'img/marthplanner-180.png', 'img/marthplanner-512.png',
 	'ceruledgetrapping.html', 'ceruledgetrapping.webmanifest', 'js/ceruledgetrapping-core.js', 'js/ceruledgetrapping-table.js', 'js/aura.js',
-	'js/ceruledgetrapping.js', 'img/ceruledgetrapping-180.png', 'img/ceruledgetrapping-512.png'];
+	'js/ceruledgetrapping.js', 'js/ceruledgetrapping-worker.js', 'img/ceruledgetrapping-180.png', 'img/ceruledgetrapping-512.png'];
 ASSETS.push('ceruledgetrapping-v1.html', 'ceruledgetrapping-v1.webmanifest', 'ceruledgetrapping-30-160.html', 'ceruledgetrapping-0-150.html', 'ceruledgetrapping-0-150.webmanifest', 'img/characters/lucario.png',
 	...['cinzel.woff2', 'barlow-500.woff2', 'barlow-600.woff2', 'barlow-700.woff2', 'aurora-hdr.jpg', 'aurora-black.png', 'aura-white.jpg','aura-silver.jpg','aura-gold.jpg','aurora-ice.jpg','aurora-plasma.jpg','aurora-arc.jpg','ui-ink.jpg','accents.js', 'style.css', 'ledge.css',
 		'app.js', 'ledge.js', 'charge.js', 'wind.js', 'vortex.js', 'lightning.js', 'flames.js', 'dormant.webp', 'helmet.png', 'helmet-180.png', 'helmet-192.png', 'helmet-512.png'].map(path => 'v2/' + path));

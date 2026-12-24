@@ -82,7 +82,7 @@ function createAuraAccents(canvas,silver,foreground) {
         for(const name in layers) clips[name]='';
         used=0;
     }
-    function finish(x,y,r) {
+    function finish(x,y,r,top) {
         if(spark) spark.hidden=!lit;
         lit=false;
         if(heads.length) layers.ice.style.maskImage=heads.join(',');
@@ -98,6 +98,8 @@ function createAuraAccents(canvas,silver,foreground) {
             clips[name]='';
         }
         group.hidden=!visible;
+        // The group is a screen-sized sheet that travels with the canvas.
+        group.style.transform='translateY('+top+'px)';
         if(visible) group.style.maskImage='radial-gradient(circle at '+x+'px '+y+'px,transparent '+r*1.095+'px,black '+r*1.21+'px)';
         used=0;
     }

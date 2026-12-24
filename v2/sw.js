@@ -1,9 +1,9 @@
 // A separate scope and cache keep upgrades independent of the original planner.
-const VERSION = '8e4f5a2e49', PREFIX = 'ceru-v2-', CACHE = PREFIX + VERSION;
+const VERSION = '81f0f2da98', PREFIX = 'ceru-v2-', CACHE = PREFIX + VERSION;
 const assets = ['index.html','app.webmanifest','cinzel.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2','aurora-hdr.jpg','aurora-black.png','aura-white.jpg','aura-silver.jpg','aura-gold.jpg','aurora-ice.jpg','aurora-plasma.jpg','aurora-arc.jpg','ui-ink.jpg','accents.js','style.css','ledge.css','app.js','ledge.js','charge.js','wind.js','vortex.js','lightning.js','flames.js',
     '../img/characters/lucario.png','dormant.webp', 'helmet.png', 'helmet-180.png', 'helmet-192.png','helmet-512.png',
     ...['formulas','knockback','killplanner-data','killplanner-core','ceruledgetrapping-core',
-        'ceruledgetrapping-table','ceruledgetrapping'].map(name=>'../js/'+name+'.js')];
+        'ceruledgetrapping-table','ceruledgetrapping','ceruledgetrapping-worker'].map(name=>'../js/'+name+'.js')];
 importScripts('../js/killplanner-data.js');
 for(const {name} of KP_DATA.characters) assets.push('fighters/'+name.toLowerCase().replaceAll('.', '').replace(' & ',' ')+'.webp');
 const urls = new Set(assets.map(path=>new URL(path,self.location.href).href));

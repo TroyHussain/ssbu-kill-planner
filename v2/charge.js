@@ -70,10 +70,7 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         { radius:.59, power:1, spin:2.55, rate:1, rim:.39, gold:.86 }
     ];
     let closing=null;
-    // Three quick taps on the last button: one sphere as wide as the screen, in front of everything.
-    let giant=null, taps=0, tapped=0;
-    const GIANT_SECONDS=3.4;
-    let w, h, dpr, level=-1, enabled=true, raf=0, last=0, elapsed=0, attack=1;
+    let w, h, dpr, top=0, level=-1, enabled=true, raf=0, last=0, elapsed=0, attack=1;
     const frac = x => x-Math.floor(x);
     const rand = seed => frac(sin(seed*54.46+4.1)*43972.45);
 
@@ -197,6 +194,13 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         if(canvas.height!==height) canvas.height=height;
         ctx.setTransform(dpr,0,0,dpr,0,0);
     }
+    // The aura scrolls with the page, so it can't trail the wheel while the browser scrolls ahead of this script.
+    // Slide the screen-sized canvas back over the screen, within the page. Returns its top edge on screen.
+    function followPage(bounds){
+        const to=max(0,min(document.body.clientHeight-h,top-bounds.top)), moved=to-top;
+        if(Math.abs(moved)>.01) canvas.style.transform='translateY('+(top=to)+'px)';
+        return bounds.top+moved;
+    }
     // The wheel translates with the stage. Subtract its live origin from
     // the very same button box used for the fixed sphere, including on release.
     function fitFire(rect,r,radius){
@@ -223,64 +227,13 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         const box=wheel.getBoundingClientRect(), size=box.width*.4;
         return {left:box.left+box.width*.5-size/2,top:box.top+box.height*.8-size/2,width:size,height:size};
     }
-    const ease=v=>{ v=min(1,max(0,v)); return v*v*(3-2*v); };
-    function drawGiant(){
-        const bounds=canvas.getBoundingClientRect();
-        if(!bounds.width || !bounds.height) return;
-        fitSurface(bounds);
-        ctx.clearRect(0,0,w,h);
-        const age=giant.age, t=elapsed, tier=tiers[2];
-        const grow=reduced.matches ? 1 : ease(age/.75), fade=reduced.matches ? 1 : 1-ease((age-GIANT_SECONDS+.6)/.6);
-        const from=giant.button.getBoundingClientRect();
-        const x0=from.left-bounds.left+from.width/2, y0=from.top-bounds.top+from.height/2;
-        // It leaves the active slot, fills the screen, then falls back into the slot.
-        const out=grow*fade, x=x0+(w/2-x0)*out, y=y0+(h/2-y0)*out;
-        const r=max(.5,min(w,h)*.5*out*(1+.012*sin(11*t)));
-        ctx.save();
-        ctx.translate(x,y);
-        glow(r*1.82,[[0,'#008fff'],[.51,'#e5ffff'],[.57,'#6ffaff'],[.67,'#08c5ffa1'],[1,'#1562ff00']]);
-        corona(r,t,true,tier.gold,tier.rate);
-        corona(r,t,false,tier.rim,tier.rate);
-        core?.resize(min(1024,Math.ceil(min(w,h)*dpr)));
-        const shaded=core?.draw(x,y,r,t,tier.power,tier.spin);
-        if(!shaded) fallback(r,t,tier);
-        edge.hidden=falloff.hidden=heat.hidden=false;
-        goldLayer.hidden=!touch.matches;
-        heat.classList.toggle('ring-only',!shaded);
-        heat.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+r/100+')';
-        edge.style.transform=falloff.style.transform=goldLayer.style.transform=heat.style.transform;
-        ctx.restore();
-    }
-    function endGiant(){
-        if(!giant) return;
-        clearTimeout(giant.timer);
-        giant=null;
-        document.body.classList.remove('giant-aura');
-        core?.resize();
-        clear();
-    }
-    function startGiant(){
-        if(!enabled || giant || level!==CANCEL_LEVEL) return;
-        endCancel();
-        clear();
-        giant={age:0,button:buttons[CANCEL_LEVEL]};
-        document.body.classList.add('giant-aura');
-        if(reduced.matches) giant.timer=setTimeout(endGiant,1800);
-        refresh();
-    }
-    buttons[CANCEL_LEVEL]?.addEventListener('click',()=>{
-        const now=performance.now();
-        taps=now-tapped<600 ? taps+1 : 1;
-        tapped=now;
-        if(taps===3){ taps=0; startGiant(); }
-    });
     function draw() {
-        if(giant) return drawGiant();
         const bounds=canvas.getBoundingClientRect();
         if(!bounds.width || !bounds.height) return;
         fitSurface(bounds);
         const rect=closing ? slot() : source();
-        const x=rect.left-bounds.left+rect.width/2, y=rect.top-bounds.top+rect.height/2;
+        // x,y on the canvas. Every other layer sits on the page, at x,down.
+        const x=rect.left-bounds.left+rect.width/2, y=rect.top-followPage(bounds)+rect.height/2, down=y+top;
         ctx.clearRect(0,0,w,h);
         const index=closing ? closing.from : level;
         const tier=tiers[index], full=index===2, t=elapsed;
@@ -295,7 +248,7 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         const radius=rect.width*tier.radius;
         // Reveal the soft halo through the mountains near the core. Keep the
         // opening steady while the orb breathes, then close it on cancel.
-        hole(x,y,radius*1.6*scale);
+        hole(x,rect.top+rect.height/2,radius*1.6*scale);
         const r=radius*(1+.012*sin(17*t)+.21*snap)*scale;
         // Once the button is back, only the wind still targets its center.
         if(closing && u<1) closing.button.style.setProperty('--opening', rect.width*.7*scale+'px');
@@ -303,7 +256,7 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         // snow without putting a wash over the black foreground or UI.
         shade.hidden=u===1;
         if(!shade.hidden){
-            shade.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+radius*(full?8:index?5.5:4.2)/200+')';
+            shade.style.transform='translate3d('+x+'px,'+down+'px,0) translate(-50%,-50%) scale('+radius*(full?8:index?5.5:4.2)/200+')';
             shade.style.opacity=(full?.74:index?.61:.42)*(1-u*u*(3-2*u));
         }
         goldLayer.hidden=!full || u===1 || !touch.matches;
@@ -313,7 +266,7 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         const release=closing ? closing.age : 0;
         // The soft halo is its own element, behind the mountains' black (see style.css).
         halo.hidden=u===1;
-        halo.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+r*(full?2.3:2.6)/200+')';
+        halo.style.transform='translate3d('+x+'px,'+down+'px,0) translate(-50%,-50%) scale('+r*(full?2.3:2.6)/200+')';
         if (r>0 && flare>.01) {
             ctx.globalAlpha=flare*.86;
             glow(3.8*r,[[0,'#fff'],[.23,'#ecffff'],[.45,'#57e9ff91'],[1,'#0791ff00']]);
@@ -343,7 +296,7 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
             }
             ctx.globalAlpha=1;
         }
-        accents.finish(x,y,r);
+        accents.finish(x,y,r,top);
         if(u===1){
             core?.hide();
             edge.hidden=falloff.hidden=heat.hidden=true;
@@ -353,11 +306,11 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         glow(r*1.82,[[0,'#008fff'],[.51,'#e5ffff'],[.57,'#6ffaff'],[.67,'#08c5ffa1'],[1,'#1562ff00']]);
         if(full) corona(r,t,true,tier.gold*(1+.4*snap)*pull,tier.rate);
         corona(r,t,false,tier.rim*(1+.5*snap)*pull,tier.rate);
-        const shaded=core?.draw(x,y,r,t,tier.power,tier.spin);
+        const shaded=core?.draw(x,down,r,t,tier.power,tier.spin);
         if(!shaded) fallback(r,t,tier);
         edge.hidden=falloff.hidden=heat.hidden=false;
         heat.classList.toggle('ring-only',!shaded);
-        heat.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+r/100+')';
+        heat.style.transform='translate3d('+x+'px,'+down+'px,0) translate(-50%,-50%) scale('+r/100+')';
         edge.style.transform=falloff.style.transform=heat.style.transform;
         if(!goldLayer.hidden) goldLayer.style.transform=heat.style.transform;
         ctx.restore();
@@ -386,13 +339,6 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         hole(0,0,0);
     }
     function advance(dt){
-        if(giant){
-            giant.age+=dt;
-            elapsed+=dt;
-            if(giant.age>=GIANT_SECONDS) endGiant();
-            else draw();
-            return;
-        }
         if(closing){
             const previous=closing.age;
             closing.age+=dt;
@@ -418,15 +364,14 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
             last=now;
             advance(closing ? dt : min(dt,.065));
         }
-        if(level!==CANCEL_LEVEL || closing || giant) raf=requestAnimationFrame(tick);
+        if(level!==CANCEL_LEVEL || closing) raf=requestAnimationFrame(tick);
     }
     function refresh(){
         cancelAnimationFrame(raf);
         if(!enabled || reduced.matches || document.hidden) endCancel();
-        if(!enabled || document.hidden) endGiant();
         const active=enabled && level>=0 && level!==CANCEL_LEVEL;
         document.body.classList.toggle('has-sphere',active);
-        if((!active && !closing && !giant) || document.hidden) {
+        if((!active && !closing) || document.hidden) {
             clear();
             return;
         }
@@ -463,7 +408,6 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         get staticOnly(){return level===CANCEL_LEVEL;},
         level(n,burst){
             if(burst && n===CANCEL_LEVEL && level===n) return;
-            endGiant();
             endCancel();
             if(n===CANCEL_LEVEL && burst && enabled && !reduced.matches && tiers[level]){
                 closing={from:level,button:buttons[n],age:0,
@@ -478,7 +422,7 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
         enabled(value){enabled=value;refresh();},
         step(frames){
             cancelAnimationFrame(raf);
-            if(enabled && (tiers[level] || closing || giant)) advance(frames/60);
+            if(enabled && (tiers[level] || closing)) advance(frames/60);
         }
     };
 };

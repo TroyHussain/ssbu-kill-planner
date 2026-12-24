@@ -43,38 +43,34 @@
 		const kb = live.get(spot(state.d));
 		return kb && ((combo, mode) => kb[combo + mode]);
 	}
-	// Flights are simulated once per opponent (a fraction of a second), then any distance is a few ms. The distance on
-	// screen comes first. With a REACH, the others follow in small slices, nearest first, so dragging never waits.
-	let fl = null, flOpp = null, work = null, workFor = '', timer = 0;
-	function next() {
-		if (!known(state.d)) return state.d;
-		for (let i = 1; REACH && i <= REACH; i++) for (const d of [state.d + i, state.d - i]) if (d >= 0 && d <= REACH && !known(d)) return d;
-		return -1;
+	// The distance on screen comes first. With a REACH, the others follow, nearest first, so dragging never waits.
+	const wish = () => ({ opp: state.opp, stage: state.stage, d: state.d, reach: REACH, shipped: shipped ? Ceru.DEFAULT_D : -1 });
+	function found(w, d, kb) {
+		live.set([w.opp, w.stage, d].join('|'), kb);
+		if (w.opp === state.opp && w.stage === state.stage && d === state.d) render();
 	}
-	function* solve() {
-		if (flOpp !== state.opp) { fl = Ceru.flights(state.opp); flOpp = state.opp; }
-		while (fl.jobs.length) { fl.jobs.shift()(); yield; }
-		for (let d; (d = next()) >= 0;) {
-			const kb = {};
-			for (const c of Ceru.COMBOS) for (const m of Ceru.MODES) { kb[c + m] = Ceru.killKB(fl, state.stage, c, d, m); yield; }
-			live.set(spot(d), kb);
-			if (d === state.d) render();
-		}
-	}
+	// Off the page's own thread where possible, so the aura never drops a frame for it
+	let worker = null;
+	if (REACH) try {
+		const { src } = document.currentScript;
+		worker = new Worker(src.replace('ceruledgetrapping.js', 'ceruledgetrapping-worker.js'));
+		worker.onmessage = ({ data }) => found(data, data.d, data.kb);
+		worker.onerror = () => { worker = null; compute(); };
+	} catch (e) { /* opened as a file, or an old browser: the slices below do it */ }
+	const solver = Ceru.solver((w, d) => known(d), found);
+	let timer = 0, waited = false;
 	function slice() {
-		const ahead = known(state.d), t0 = performance.now();
-		do if (work.next().done) { work = null; return; } while (performance.now() - t0 < (ahead ? 4 : 12));
-		clearTimeout(timer); timer = setTimeout(slice, ahead ? 8 : 0);
+		const ahead = known(state.d);
+		clearTimeout(timer);
+		timer = solver.step(ahead ? 4 : 12) ? setTimeout(slice, ahead ? 8 : 0) : 0;
 	}
 	function compute() {
-		const waiting = !known(state.d), about = state.opp + '|' + state.stage;
-		// Half-finished work for another opponent or stage must not be saved under this one
-		if (workFor !== about) { clearTimeout(timer); work = null; workFor = about; }
-		if (next() < 0) return;
-		const fresh = !work;
-		if (fresh) work = solve();
+		if (worker) { worker.postMessage(wish()); return; }
+		const waiting = !known(state.d);
+		if (!solver.ask(wish())) return;
 		// Working ahead lets the page open, or the new opponent settle, before it starts
-		if (fresh || waiting) { clearTimeout(timer); timer = setTimeout(slice, waiting ? 0 : 700); }
+		if (!timer || waiting !== waited) { clearTimeout(timer); timer = setTimeout(slice, waiting ? 0 : 700); }
+		waited = waiting;
 	}
 
 	// ---------- Table ----------

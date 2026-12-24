@@ -52,8 +52,44 @@ var CeruCore = (function () {
 		if (mode === 'o') return Core.exactKB(cls, OUT_STICK, fl.a, x0, y0, st.blast, Core.estimateKB(e.o, x0, y0, st.blast), Core.MODEL.n);
 		return Core.kbStar(cls, mode === 'n' ? [e.n] : e.b, fl.a, x0, y0, st.blast, mode);
 	}
+	// Works through what the page wants: { opp, stage, d, reach }. The distance on screen comes first, then with a reach
+	// the others, nearest first. known(want, d) says what to skip; found(want, d, kb) gets { combo+mode: kb }.
+	// Flights are simulated once per opponent (a fraction of a second); after that any distance is a few ms.
+	function solver(known, found) {
+		let want = null, work = null, fl = null, flOpp = null;
+		function next() {
+			if (!known(want, want.d)) return want.d;
+			for (let i = 1; i <= want.reach; i++) for (const d of [want.d + i, want.d - i]) if (d >= 0 && d <= want.reach && !known(want, d)) return d;
+			return -1;
+		}
+		function* solve() {
+			if (flOpp !== want.opp) { fl = flights(want.opp); flOpp = want.opp; }
+			while (fl.jobs.length) { fl.jobs.shift()(); yield; }
+			for (let d; (d = next()) >= 0;) {
+				const kb = {};
+				for (const c of COMBOS) for (const m of MODES) { kb[c + m] = killKB(fl, want.stage, c, d, m); yield; }
+				found(want, d, kb);
+			}
+		}
+		return {
+			// Returns whether there is anything to do
+			ask(w) {
+				// Half-finished work for another opponent or stage must not be saved under this one
+				if (want && (want.opp !== w.opp || want.stage !== w.stage)) work = null;
+				want = w;
+				return next() >= 0;
+			},
+			// Works for about ms; returns whether any is left
+			step(ms) {
+				work = work || solve();
+				const t0 = performance.now();
+				do if (work.next().done) { work = null; return false; } while (performance.now() - t0 < ms);
+				return true;
+			}
+		};
+	}
 	const percent = (id, L, kb, weight, stock) => Core.percentFor(variant(id), L, kb, weight, stock);
 	const tableKey = () => [VERSION, Core.VERSION, KP_DATA.hash].join('|');
 
-	return { VERSION, DEFAULT_D, ROWS, COMBOS, MODES, variant, flights, killKB, percent, tableKey };
+	return { VERSION, DEFAULT_D, ROWS, COMBOS, MODES, variant, flights, killKB, solver, percent, tableKey };
 })();
