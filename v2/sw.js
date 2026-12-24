@@ -1,6 +1,6 @@
 // A separate scope and cache keep upgrades independent of the original planner.
-const VERSION = 'ff8687c2a2', PREFIX = 'ceru-v2-', CACHE = PREFIX + VERSION;
-const assets = ['index.html','app.webmanifest','cinzel.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2','aurora-hdr.jpg','aurora-black.png','aura-white.jpg','aurora-ice.jpg','aurora-plasma.jpg','aurora-arc.jpg','ui-ink.jpg','accents.js','style.css','app.js','charge.js','wind.js','vortex.js','lightning.js','flames.js',
+const VERSION = 'b9e474b117', PREFIX = 'ceru-v2-', CACHE = PREFIX + VERSION;
+const assets = ['index.html','app.webmanifest','cinzel.woff2','barlow-500.woff2','barlow-600.woff2','barlow-700.woff2','aurora-hdr.jpg','aurora-black.png','aura-white.jpg','aura-gold.jpg','aurora-ice.jpg','aurora-plasma.jpg','aurora-arc.jpg','ui-ink.jpg','accents.js','style.css','app.js','charge.js','wind.js','vortex.js','lightning.js','flames.js',
     '../img/characters/lucario.png','crest-180.png','crest-512.png',
     ...['formulas','knockback','killplanner-data','killplanner-core','ceruledgetrapping-core',
         'ceruledgetrapping-table','ceruledgetrapping'].map(name=>'../js/'+name+'.js')];

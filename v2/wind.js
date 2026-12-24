@@ -68,8 +68,9 @@ const drawAuraWind = (() => {
         const blue=recipe===plume || recipe===surge;
         for(const stroke of recipe){
             const [from,to,back,front,bow,size,ink]=stroke;
-            // Carry one fine ridge along the long edge of the primary tine.
-            const ridge=stroke===recipe[0] && width>1 ? [] : null;
+            // Use the whole leading brush for the faint HDR wash. A second,
+            // narrower strip reads as a hard seam against the bright peaks.
+            const wash=stroke===recipe[0] && recipe!==thread && width>1 ? [] : null;
             const first=Math.round(from*N), last=Math.round(to*N);
             ctx.beginPath();
             for(const side of [1,-1]){
@@ -78,23 +79,19 @@ const drawAuraWind = (() => {
                     const u=(i-first)/(last-first), v=1-u;
                     // Let the cobalt edge ripple forward through the brush.
                     // Each split has a different phase, and meets at the tip.
-                    const wave=blue ? sin(8*u-drift+back)*v : 0;
+                    const wave=blue ? .68*sin(8*u-drift+back)*v : 0;
                     const mid=back*v+front*u+bow*4*u*v+.34*wave;
                     // Weight the outer third. Give the leading edge a long point.
                     const profile=recipe===thread ? 4*u*v : 6.75*u*v*v;
                     const offset=width*(mid+side*size*profile*(1+.32*wave));
                     const k=i*4;
-                    ctx.lineTo(axis[k]+offset*axis[k+2],axis[k+1]+offset*axis[k+3]);
-                    if(ridge && (j%2===0 || j===last-first)){
-                        const taper=sin(PI*u)*smooth(u/.34)*ctx.globalAlpha;
-                        const center=mid-size*profile*(blue ? .47 : .33);
-                        const h=width*(center+side*size*(blue ? .28 : .44)*taper);
-                        ridge.push(axis[k]+h*axis[k+2],axis[k+1]+h*axis[k+3]);
-                    }
+                    const x=axis[k]+offset*axis[k+2], y=axis[k+1]+offset*axis[k+3];
+                    ctx.lineTo(x,y);
+                    if(wash && (j%2===0 || j===last-first)) wash.push(x,y);
                 }
             }
             ctx.closePath();
-            if(ridge) accents.polygon(ctx,blue || recipe===thread?'plasma':'ice',ridge);
+            if(wash) accents.polygon(ctx,blue?'plasma':'ice',wash);
             ctx.fillStyle=palette[ink];
             ctx.fill();
         }
@@ -114,16 +111,16 @@ const drawAuraWind = (() => {
         ctx.globalAlpha*=alpha*smooth(age/.18);
         const blue=brush===plume || brush===surge, thin=brush===thread;
         const g=ctx.createLinearGradient(axis[0],axis[1],axis[4*N],axis[4*N+1]);
-        g.addColorStop(0,thin?'#53f6ff00':blue?'#2013ae8a':'#426efa63');
-        g.addColorStop(.26,thin?'#18fff0ee':blue?'#145bffff':'#afdeffff');
-        g.addColorStop(.72,thin?'#75fff7':blue?'#00c4ff':'#ecfeff');
-        g.addColorStop(1,thin?'#83ffff77':blue?'#a3ffff':'#ffffff');
+        g.addColorStop(0,thin?'#53f6ff00':blue?'#304eed44':'#95bfff33');
+        g.addColorStop(.26,thin?'#35ffeebb':blue?'#345df8ec':'#b9ddffda');
+        g.addColorStop(.72,thin?'#67fff7':blue?'#26bcff':'#f2fcff');
+        g.addColorStop(1,thin?'#83ffff22':blue?'#a3ffff':'#ffffff');
         // A localized glow follows the head as it is swallowed. Keep
         // its light behind the rim, clear of the percentage label.
         if(!thin && age>.39 && age<.79){
             const x=axis[30*4],y=axis[30*4+1];
             const glow=ctx.createRadialGradient(x,y,0,x,y,width*3.4);
-            glow.addColorStop(0,blue?'#00aaffb0':'#5cbaff9e');
+            glow.addColorStop(0,blue?'#15dbffab':'#defdffa6');
             glow.addColorStop(1,'#008fff00');
             ctx.save();
             ctx.globalAlpha*=sin(PI*(age-.39)/.4);
@@ -132,16 +129,16 @@ const drawAuraWind = (() => {
             ctx.restore();
         }
         ctx.shadowBlur=blur;
-        ctx.shadowColor=thin?'#00d5ffdf':blue?'#000677e0':'#08108dc9';
-        let highlight='#f0fdfffa';
+        ctx.shadowColor=thin?'#28ffeca6':blue?'#0053ffcc':'#49b5ff88';
+        let highlight='#e3f6ffd6';
         if(blue){
             highlight=ctx.createLinearGradient(axis[0],axis[1],axis[4*N],axis[4*N+1]);
             highlight.addColorStop(0,'#0040ff22');
-            highlight.addColorStop(.44,'#00d9ffff');
-            highlight.addColorStop(.82,'#75ffff');
+            highlight.addColorStop(.44,'#39bdffdd');
+            highlight.addColorStop(.82,'#6de6ff');
             highlight.addColorStop(1,'#ddffff');
         }
-        paint(ctx,brush,min(width*open,extent*.133),[g,highlight,'#1624ecf6'],age*9+angle,accents);
+        paint(ctx,brush,min(width*open,extent*.133),[g,highlight,'#2979ffca'],age*9+angle,accents);
         ctx.restore();
     }
 

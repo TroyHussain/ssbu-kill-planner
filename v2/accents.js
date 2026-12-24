@@ -1,9 +1,9 @@
 // The three gain-map images share the canvas strokes' coordinates. Only the
-// narrow ridges use HDR. The saturated edges and soft shadows stay on canvas.
+// lightning cores and a faint wash inside the gusts receive extra light.
 function createAuraAccents(canvas) {
-    // Soften the canvas brushes and their HDR ridges together. The flame
-    // masks share the plasma image but keep their own brightness.
-    const windOpacity=.78, arcOpacity=.8;
+    // The wind's fill carries the color. Keep its HDR wash faint and soft.
+    // Independent flame masks use the same plasma image at full brightness.
+    const windOpacity=.82, arcOpacity=.8;
     const group=document.createElement('div');
     group.className='aura-accent';
     group.hidden=true;
@@ -14,7 +14,7 @@ function createAuraAccents(canvas) {
     for (const name of ['ice','plasma','arc']) {
         const img=document.createElement('img');
         img.className='aura-ridge';
-        img.style.opacity=name==='arc' ? arcOpacity : windOpacity;
+        img.style.opacity=name==='arc' ? arcOpacity : .16;
         img.alt='';
         img.hidden=true;
         img.src=new URL('aurora-'+name+'.jpg',assetBase).href;

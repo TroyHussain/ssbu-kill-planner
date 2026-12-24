@@ -29,6 +29,11 @@ body{
 }
 .aura-ridge{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(100%)}
 .aura-ember{position:absolute;left:0;top:0;width:64px;height:64px;transform-origin:0 0;mask-repeat:no-repeat}
+.wind-shade,.sphere-gold{
+    position:fixed;left:0;top:0;width:400px;height:400px;pointer-events:none;z-index:-1;
+}
+.wind-shade{background:radial-gradient(closest-side,#00165e 5%,#021035bd 48%,#020c2b00)}
+.sphere-gold img{display:block;width:100%;height:100%}
 .halo{
     position:fixed;left:0;top:0;width:400px;height:400px;pointer-events:none;z-index:-1;
     background:radial-gradient(closest-side,#19fdff,#077effde 45%,#0548f548 72%,#0011dd00);
