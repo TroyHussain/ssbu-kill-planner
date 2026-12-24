@@ -12,8 +12,8 @@
     <link rel="apple-touch-icon" href="helmet-180.png" />
     <link rel="icon" href="helmet-180.png" type="image/png" />
     <meta name="theme-color" content="#000000" />
-    <link rel="stylesheet" href="style.css?v=cc0ba54028">
-    <link rel="stylesheet" href="ledge.css?v=cc0ba54028">
+    <link rel="stylesheet" href="style.css?v=fc28793ecb">
+    <link rel="stylesheet" href="ledge.css?v=fc28793ecb">
 </head>
 <body id="app" data-settings-key="ceruledgetrapping.v2.settings" data-open-percent="70" data-hide-over="150" data-reach="45">
 <!-- Keep the broad halo behind the mountains and the moving strokes in front. -->
@@ -74,7 +74,7 @@
   <div class="results">
     <section class="board" id="board" aria-label="Kill percents">
         <table>
-            <thead><tr><th scope="col">Kills at</th><th scope="col" class="o">DI out</th><th scope="col" class="n">No DI</th><th scope="col" class="b">Optimal DI</th></tr></thead>
+            <thead><tr><th scope="col">Kills at</th><th scope="col" class="b">Optimal DI</th><th scope="col" class="n">No DI</th><th scope="col" class="o">DI out</th></tr></thead>
             <tbody id="rows"></tbody>
         </table>
         <p class="where" id="where"></p>
@@ -93,26 +93,26 @@
             <label class="check"><input id="fx" type="checkbox" checked /> Aura effects</label>
             <button type="button" class="plain" id="reset">Back to 1 unit, even stocks</button>
             <p>Numbers are the opponent's percent before the hit, rounded up. 1v1, fresh moves, strongest hitbox, launched off the ledge they're standing by. Upair hits them in the air at each jump's height; everything else hits them on the ground.</p>
-            <p><span class="o">DI out</span>: they hold straight away from the stage. <span class="n">No DI</span>: they hold nothing. <span class="b">Optimal DI</span>: their best possible stick angle. In all three they drift back once hitstun ends. Aura Sphere is fully charged, the smashes aren’t, Force Palm is the grab, and Nair is the strong first hit. Counter does the same damage whatever it counters. Moves that need more than 150% with no DI are hidden.</p>
+            <p><span class="b">Optimal DI</span>: their best possible stick angle. <span class="n">No DI</span>: they hold nothing. <span class="o">DI out</span>: they hold straight away from the stage. In all three they drift back once hitstun ends. Aura Sphere is fully charged, the smashes aren’t, Force Palm is the grab, and Nair is the strong first hit. Counter does the same damage whatever it counters. Moves that need more than 150% with optimal DI are hidden.</p>
         </div>
     </details>
   </div>
 </main>
 
-<script src="../js/formulas.js?v=cc0ba54028"></script>
-<script src="../js/knockback.js?v=cc0ba54028"></script>
-<script src="../js/killplanner-data.js?v=cc0ba54028"></script>
-<script src="../js/killplanner-core.js?v=cc0ba54028"></script>
-<script src="../js/ceruledgetrapping-core.js?v=cc0ba54028"></script>
-<script src="../js/ceruledgetrapping-table.js?v=cc0ba54028"></script>
-<script src="vortex.js?v=cc0ba54028"></script>
-<script src="flames.js?v=cc0ba54028"></script>
-<script src="lightning.js?v=cc0ba54028"></script>
-<script src="wind.js?v=cc0ba54028"></script>
-<script src="accents.js?v=cc0ba54028"></script>
-<script src="charge.js?v=cc0ba54028"></script>
-<script src="../js/ceruledgetrapping.js?v=cc0ba54028"></script>
-<script src="app.js?v=cc0ba54028"></script>
-<script src="ledge.js?v=cc0ba54028"></script>
+<script src="../js/formulas.js?v=fc28793ecb"></script>
+<script src="../js/knockback.js?v=fc28793ecb"></script>
+<script src="../js/killplanner-data.js?v=fc28793ecb"></script>
+<script src="../js/killplanner-core.js?v=fc28793ecb"></script>
+<script src="../js/ceruledgetrapping-core.js?v=fc28793ecb"></script>
+<script src="../js/ceruledgetrapping-table.js?v=fc28793ecb"></script>
+<script src="vortex.js?v=fc28793ecb"></script>
+<script src="flames.js?v=fc28793ecb"></script>
+<script src="lightning.js?v=fc28793ecb"></script>
+<script src="wind.js?v=fc28793ecb"></script>
+<script src="accents.js?v=fc28793ecb"></script>
+<script src="charge.js?v=fc28793ecb"></script>
+<script src="../js/ceruledgetrapping.js?v=fc28793ecb"></script>
+<script src="app.js?v=fc28793ecb"></script>
+<script src="ledge.js?v=fc28793ecb"></script>
 </body>
 </html>

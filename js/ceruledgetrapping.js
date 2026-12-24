@@ -8,7 +8,7 @@
 	const LOOKS = ['0', '50', '100', '150'];   // what the stylesheets call the first to fourth button, whatever its percent
 	const KEY = document.body.dataset.settingsKey || 'ceruledgetrapping.settings';
 
-	// V2 drops moves that need more than this (the opponent's percent, no DI) to kill; 0 shows every move
+	// V2 drops moves that need more than this (the opponent's percent, optimal DI) to kill; 0 shows every move
 	const HIDE_OVER = Number(document.body.dataset.hideOver) || 0;
 
 	// V2's distance control stops here (units from the ledge); without it the slider reaches center stage
@@ -75,22 +75,23 @@
 
 	// ---------- Table ----------
 	const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+	const COLUMNS = ['b', 'n', 'o'];   // optimal DI, no DI, DI out: left to right, as in the pages' headings
 	const cells = [];   // { id, mode, el, shown }
 	function buildTable() {
 		$id('rows').innerHTML = Ceru.ROWS.map(r => {
 			const g = r.group, name = g ? `<span class="up"><span class="${g === 'top' ? '' : 'vh'}">${r.move}</span></span>` : r.move;
 			const hop = r.hop ? `<small class="${g ? '' : 'under'}" aria-hidden="true">${r.hop}</small>` : '';
 			const cell = m => r.ids.map((id, i) => `${i ? '<i class="cut"></i>' : ''}${r.says ? `<span class="vh">${r.says[i]} </span>` : ''}<span class="${i ? 'sh' : 'main'}" data-id="${id}" data-m="${m}"></span>`).join('');
-			return `<tr class="${g || ''}${g && g !== 'top' ? ' in' : ''}" data-group="${g ? 1 : ''}"><th scope="row">${name}${hop}</th>${Ceru.MODES.map(m => `<td class="${m}">${cell(m)}</td>`).join('')}</tr>`;
-		}).join('') + (HIDE_OVER ? `<tr class="none" hidden><td colspan="4" style="color:var(--mist);font-size:4cqw">Nothing kills by ${HIDE_OVER}% with no DI</td></tr>` : '');
+			return `<tr class="${g || ''}${g && g !== 'top' ? ' in' : ''}" data-group="${g ? 1 : ''}"><th scope="row">${name}${hop}</th>${COLUMNS.map(m => `<td class="${m}">${cell(m)}</td>`).join('')}</tr>`;
+		}).join('') + (HIDE_OVER ? `<tr class="none" hidden><td colspan="4" style="color:var(--mist);font-size:4cqw">Nothing kills by ${HIDE_OVER}% with optimal DI</td></tr>` : '');
 		$id('rows').querySelectorAll('[data-id]').forEach(el => cells.push({ id: el.dataset.id, mode: el.dataset.m, el, row: el.closest('tr'), shown: null }));
 	}
-	// Hides the moves whose No DI number (of a pair, the first) is over HIDE_OVER, and re-forms the Upair group around
+	// Hides the moves whose Optimal DI number (of a pair, the first) is over HIDE_OVER, and re-forms the Upair group around
 	// what's left. --rows tells the stylesheet how many rows to fit on the screen; a grouped one counts as 0.81.
 	function hideRows(goal) {
 		if (!HIDE_OVER) return false;
 		const kill = new Map();
-		cells.forEach((c, i) => { if (c.mode === 'n' && !kill.has(c.row)) kill.set(c.row, goal[i]); });
+		cells.forEach((c, i) => { if (c.mode === 'b' && !kill.has(c.row)) kill.set(c.row, goal[i]); });
 		const rows = [...kill.keys()], shown = rows.filter(tr => kill.get(tr) !== null && kill.get(tr) <= HIDE_OVER);
 		rows.forEach(tr => { tr.hidden = !shown.includes(tr); });
 		const group = shown.filter(tr => tr.dataset.group);
@@ -113,7 +114,7 @@
 		compute();
 		if (!get) return;
 		const goal = cells.map(c => { const p = Ceru.percent(c.id, state.L, get(Ceru.variant(c.id).combo, c.mode), weight, state.stock); return p === null ? null : Math.ceil(p - 1e-6); });
-		if (hideRows(goal)) $id('where').textContent += ` · over ${HIDE_OVER}% with no DI hidden`;
+		if (hideRows(goal)) $id('where').textContent += ` · over ${HIDE_OVER}% hidden`;
 		const from = cells.map(c => c.shown);
 		const put = (c, v) => { c.shown = v; c.el.textContent = v === null ? '–' : v; c.el.classList.toggle('never', v === null); };
 		cancelAnimationFrame(roll); clearTimeout(settle);

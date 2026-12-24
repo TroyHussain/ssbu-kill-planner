@@ -65,8 +65,8 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
     // The first three buttons charge. The last one ends the charge.
     const CANCEL_LEVEL=3, CANCEL_SECONDS=20/60;
     const tiers = [
-        { radius:.41, power:1/3, spin:1.38, rate:.64, rim:.19, gold:0 },
-        { radius:.56, power:2/3, spin:1.8, rate:.86, rim:.31, gold:0 },
+        { radius:.41, power:1/3, spin:1.38, rate:.64, rim:.28, gold:0 },
+        { radius:.56, power:2/3, spin:1.8, rate:.86, rim:.31, gold:.72 },
         { radius:.59, power:1, spin:2.55, rate:1, rim:.39, gold:.86 }
     ];
     let closing=null;
@@ -259,7 +259,7 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
             shade.style.transform='translate3d('+x+'px,'+down+'px,0) translate(-50%,-50%) scale('+radius*(full?8:index?5.5:4.2)/200+')';
             shade.style.opacity=(full?.74:index?.61:.42)*(1-u*u*(3-2*u));
         }
-        goldLayer.hidden=!full || u===1 || !touch.matches;
+        goldLayer.hidden=!tier.gold || u===1 || !touch.matches;
         const flare=sin(PI*charge)**4;
         ctx.save();
         ctx.translate(x,y);
@@ -304,7 +304,7 @@ window.AuraSmoke = function AuraSphere(canvas, {source}) {
             return;
         }
         glow(r*1.82,[[0,'#008fff'],[.51,'#e5ffff'],[.57,'#6ffaff'],[.67,'#08c5ffa1'],[1,'#1562ff00']]);
-        if(full) corona(r,t,true,tier.gold*(1+.4*snap)*pull,tier.rate);
+        if(tier.gold) corona(r,t,true,tier.gold*(1+.4*snap)*pull,tier.rate);
         corona(r,t,false,tier.rim*(1+.5*snap)*pull,tier.rate);
         const shaded=core?.draw(x,down,r,t,tier.power,tier.spin);
         if(!shaded) fallback(r,t,tier);

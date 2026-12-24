@@ -25,20 +25,26 @@
         for(const name of names) rollByName.set(name,Math.round(value*ROLL_UNITS));
     }
     const notches=[...new Set(rollByName.values())];
-    // Platforms near the right ledge, from Data/Stages/ssbustagedata.json: left end x,y, right end x,y.
+    // Hazards off, so nothing moves. Platforms near the right ledge, from Data/Stages/ssbustagedata.json: left end x,y, right end x,y.
     // Left out because they end before the frame starts or sit above it: Battlefield's and Yoshi's top ones, Hollow
     // Bastion's, Lylat's middle one and Town & City's center one.
     const PLATFORMS = {
         Battlefield: [[24.8,24.1,59.4,24.1]],
         'Small Battlefield': [[22.7,24.1,57.3,24.1]],
-        // This one glides across the stage and past both ledges, so its place here is only an example
-        Smashville: [[14.4,28.8,62.1,28.8,'moves']],
-        'Town & City': [[60.6,41.5,99.1,41.5,'comes and goes']],
+        // With hazards off this one rests over the middle. The data only has its size and height.
+        Smashville: [[-23.8,28.8,23.8,28.8]],
+        // Town's layout. City's resting spots aren't in the data.
+        'Town & City': [[60.6,41.5,99.1,41.5]],
         'Pokémon Stadium 2': [[25.2,27.1,56.1,27.1]],
         'Kalos Pokémon League': [[62.2,30,97.2,30]],
         "Yoshi's Story": [[34,28.5,72.2,28.5]],
         'Lylat Cruise': [[40,23.6,65.8,20.4]],
         'Northern Cave': [[58,24.1,93,24.1]]
+    };
+    // Stages whose side is a wall instead of an overhang: its face as distance in from the ledge, height
+    const WALLS = {
+        'Kalos Pokémon League': [[0,-99]],
+        "Yoshi's Story": [[0,-8.5],[2.8,-14.9],[2.8,-99]]
     };
     const view=document.getElementById('ledge'), dist=document.getElementById('dist');
     const opponent=document.getElementById('opp'), output=document.getElementById('dOut');
@@ -82,15 +88,18 @@
         rim.sort(([a],[b])=>a-b);
         const slab=[...rim.map(point),...line([...corners].reverse(),1.7)].join('L');
         const inner=corners.filter(d=>d>2);
-        const under=[x(1.4)+' '+y(floor(1.4)-1.7),...line(inner,1.7),x(RIGHT)+' '+y(bottom),x(9)+' '+y(bottom)].join('L');
-        const facet=[x(4)+' '+y(floor(4)-1.7),...line(inner.filter(d=>d>4),1.7),x(RIGHT)+' '+y(floor(RIGHT)-3.6),x(13)+' '+y(bottom+2.4)].join('L');
+        const wall=WALLS[name]?.map(([d,v])=>[d,Math.max(v,bottom)]);
+        const under=wall ? [x(0)+' '+y(floor(0)-1.7),x(RIGHT)+' '+y(floor(RIGHT)-1.7),x(RIGHT)+' '+y(bottom),
+            ...wall.map(([d,v])=>x(d)+' '+y(v)).reverse()].join('L') : [x(1.4)+' '+y(floor(1.4)-1.7),...line(inner,1.7),x(RIGHT)+' '+y(bottom),x(9)+' '+y(bottom)].join('L');
+        // A wall catches the light down its whole face
+        const facet=wall ? [...line(corners,1.7),x(RIGHT)+' '+y(floor(RIGHT)-4.4),x(wall.at(-1)[0]+3)+' '+y(floor(9)-4.4),x(wall.at(-1)[0]+3)+' '+y(bottom),
+            ...wall.map(([d,v])=>x(d)+' '+y(v)).reverse()].join('L') : [x(4)+' '+y(floor(4)-1.7),...line(inner.filter(d=>d>4),1.7),x(RIGHT)+' '+y(floor(RIGHT)-3.6),x(13)+' '+y(bottom+2.4)].join('L');
         marks.replaceChildren();
         let plats='';
-        for(const [x1,y1,x2,y2,note] of PLATFORMS[name]||[]){
+        for(const [x1,y1,x2,y2] of PLATFORMS[name]||[]){
             const near=ledgeX-x2, far=ledgeX-x1;
             const points=[[near,y2],[far,y1],[far,y1-1.7],[near,y2-1.7]].map(([d,v])=>x(d)+' '+y(v)).join('L');
-            plats+='<path class="reach-plat'+(note?' loose':'')+'" d="M'+points+'Z"/>';
-            if(note) mark(note,(Math.max(near,-AIR)+Math.min(far,RIGHT))/2,y1-1.7,'reach-note');
+            plats+='<path class="reach-plat" d="M'+points+'Z"/>';
         }
         for(const d of [10,20,30,40]) mark(d,d,bottom,'reach-tick');
         if(roll!==undefined) mark('ROLL',roll,floor(roll)-1.7,'reach-roll');

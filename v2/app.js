@@ -111,8 +111,14 @@
         "Yoshi's Story": [[5,19],[41,19],[23,6]], 'Lylat Cruise': [[2,19],[23,13],[44,19]],
         'Northern Cave': [[6,20],[40,11]]
     };
+    // Straight walls under the ledges
+    const walled = {'Kalos Pokémon League': 2, "Yoshi's Story": 5};
     function arena() {
-        document.getElementById('arena').innerHTML = '<path fill="#3056b8" d="M3 28H61L39 45H25Z"/><path fill="#4b9ffa" d="M8 30H56L29 40Z"/><path fill="#91faff" d="M2 25H62V30H2Z"/>' +
+        const inset = walled[stage.value];
+        document.getElementById('arena').innerHTML = (inset ?
+            `<path fill="#3056b8" d="M${inset} 28H${64-inset}V45H${inset}Z"/><path fill="#4b9ffa" d="M${inset} 28H${64-inset}V33H${inset+6}V45H${inset}Z"/>` :
+            '<path fill="#3056b8" d="M3 28H61L39 45H25Z"/><path fill="#4b9ffa" d="M8 30H56L29 40Z"/>') +
+            '<path fill="#91faff" d="M2 25H62V30H2Z"/>' +
             (layouts[stage.value] || []).map(([x,y]) => '<rect x="'+x+'" y="'+y+'" width="18" height="4" fill="#b0d4ff"/>').join('');
 
     }

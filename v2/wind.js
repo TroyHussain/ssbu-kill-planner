@@ -170,32 +170,34 @@ const drawAuraWind = (() => {
 
         // Positive canvas y points down. Spread the breeze across the open
         // half of the wheel and let a few strokes skim above the horizontal.
-        function bearing(angle,id){
-            if(light) return PI*.5+1.84*sin(angle);
+        // The light breeze walks its strokes clockwise through that fan, the way the core spins.
+        function bearing(angle,id,turn=0){
+            if(light) return PI*.5+1.84*(2*(angle/(2*PI)%1)-1)+turn;
+            angle+=turn;
             if(!full && id%3===0 && sin(angle)<0) return -angle;
             return angle;
         }
         function curve(angle,bend){
-            return light ? min(1,max(-1,4*cos(angle)))*Math.abs(bend) : bend;
+            return light ? Math.abs(bend) : bend;
         }
         function pair(id,age,life,path,style,angle,bend,length,size) {
             for(let side=0;side<(light?1:2);side++){
                 const u=coast(age-side*.067,life);
                 const turn=.37*u*bend;
-                const direction=bearing(angle+side*(PI+.09*sin(id*4.8))+turn,id);
+                const direction=bearing(angle+side*(PI+.09*sin(id*4.8)),id,light ? Math.abs(turn) : turn);
                 gust(ctx,u,path,style,direction,curve(direction,bend*(1+.12*side)),reach*length*(1-.09*side),
                     scale*size*onset,opacity,blur*(style===plume || style===surge ? .18 : .12),accents);
             }
         }
         // Curved teal filaments skim the outside of the much wider pulls.
-        const fine=full ? .16 : light ? .31 : .24;
+        const fine=full || light ? .16 : .2;
         for(let i=floor(time/fine);i>=0 && time-i*fine<.4;i--){
             const age=(time-i*fine)/.36;
-            const angle=bearing(3.04+i*2.31+.36*coast(age,.36),i);
+            const angle=bearing(3.04+i*2.31,i,.36*coast(age,.36));
             gust(ctx,coast(age,.36),i%2?hook:bow,thread,angle,curve(angle,1.22),reach*.86,scale*.033,.96,blur*.09,accents);
             if(full) gust(ctx,coast(age-.09,.36),bow,thread,angle+PI,1,reach*.79,scale*.026,.9,blur*.09,accents);
         }
-        const blue=full ? .159 : light ? .61 : .23;
+        const blue=full ? .159 : light ? .27 : .195;
         for(let i=floor(time/blue);i>=0 && time-i*blue<.44;i--){
             const life=.337+.036*cos(i*3.3), age=(time-i*blue)/life;
             pair(i,age,life,bluePaths[i%bluePaths.length],i%2 ? surge : plume,3.06+i*.87+.23*sin(i*2.8),
@@ -211,7 +213,7 @@ const drawAuraWind = (() => {
                 gust(ctx,coast(age-.07,.334),hook,thread,a-.05,-1.22,reach*.73,scale*.031,.9,blur*.075,accents);
             }
         }
-        const white=full ? .115 : light ? .265 : .18;
+        const white=full ? .115 : light ? .105 : .15;
         for(let i=floor(time/white);i>=0 && time-i*white<.41;i--){
             const life=(light?.295:.266)+.046*sin(i*2.7), age=(time-i*white)/life;
             const path=whitePaths[i%whitePaths.length], wide=!light && (path===slash || path===scythe);
