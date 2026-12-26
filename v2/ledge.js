@@ -1,9 +1,11 @@
-// The cylinder slides along the stage. Its four buttons orbit the hub without rotating their labels.
+// The dial (or, on the 0 / 50 / 100 / 150 page, the four-orb cylinder) slides along the stage. Its percents orbit the hub upright.
 // Ground slopes come from the stage data. The hidden range input keeps the value, the keyboard and screen readers.
 (() => {
     // The frame, in game units: air past the ledge, ground below it, and Lucario's full hop (37.62) plus some headroom.
     // Height is drawn squashed so the view stays short.
-    const AIR=7, REACH=Number(document.body.dataset.reach), RIGHT=53, TOP=43, GROUND=10;
+    // A page can widen the frame (data-frame) to fit a bigger wheel at both ends.
+    const [AIR,RIGHT]=(document.body.dataset.frame || '7 53').split(' ').map(Number);
+    const REACH=Number(document.body.dataset.reach), TOP=43, GROUND=10;
     // Chart distances, converted once for both the stage cuts and the pointer detent.
     const ROLL_UNITS = 10;
     const rolls = [
@@ -156,13 +158,33 @@
     }
 
     // Angles start at six o'clock and increase clockwise. One step is one chamber.
-    const step=Math.PI/2;
+    const count=buttons.length, step=2*Math.PI/count;
+    // The one-ball page: the ball stays in the slot at six o'clock, and the percents ride the ring through it.
+    const dial=document.getElementById('ball');
+    if(dial) wheel.querySelector('.cuts').innerHTML=buttons.map(()=>'<path d="M47.3 100.3 50 95.2 52.7 100.3Z"/>').join('');
+    const cuts=dial && [...wheel.querySelectorAll('.cuts path')];
+    // The ball needs more room than a number, so the others bunch up: one step away sits at 60 degrees, then every 40.
+    const spread=u=>u+.21066*Math.sin(u)+.08727*Math.sin(2*u)+.03613*Math.sin(3*u);
+    function unspread(b){
+        let u=b;
+        for(let i=0;i<6;i++) u-=(spread(u)-b)/(1+.21066*Math.cos(u)+.17453*Math.cos(2*u)+.10839*Math.cos(3*u));
+        return u;
+    }
+    // The orb always comes to rest in the slot; the shared controller sets the percent.
+    function stop(index){
+        load(index);
+        wheel.dispatchEvent(new CustomEvent('chamber',{detail:{index}}));
+    }
     const selected=()=>buttons.findIndex(b=>b.matches('[aria-pressed=true]'));
     const shortest=a=>Math.atan2(Math.sin(a),Math.cos(a));
     let angle=-selected()*step, frame=0;
     function pose(a){
         angle=a;
         wheel.style.setProperty('--turn',a+'rad');
+        if(dial){
+            poseDial(a);
+            return;
+        }
         buttons.forEach((button,i)=>{
             const phase=a+i*step, x=-Math.sin(phase), y=Math.cos(phase);
             const scale=.72+.28*Math.max(0,y);
@@ -172,6 +194,29 @@
             if(button.matches('[aria-pressed=true]')) wheel.style.setProperty('--light',center);
         });
     }
+    const wrap=i=>(i%count+count)%count;
+    function poseDial(a){
+        const at=-a/step, near=wrap(Math.round(at));
+        buttons.forEach((button,i)=>{
+            const off=shortest(a+i*step), place=spread(off);
+            // 0 out on the ring, 1 inside the ball
+            const part=Math.max(0,1-Math.abs(off)/step), into=part*part*(3-2*part), orbit=93-16*into;
+            button.style.transform='translate(-50%,-50%) translate('+-Math.sin(place)*orbit+'%,'+Math.cos(place)*orbit+'%) scale('+(.54+.46*into)+')';
+            button.style.setProperty('--in',into);
+            button.classList.toggle('near',i===near);
+            cuts[i].classList.toggle('near',i===near);
+            cuts[i].setAttribute('transform','rotate('+place*180/Math.PI+' 50 50)');
+        });
+        // The ball's shape follows the exact position. The numbers change as each percent passes the middle.
+        wheel.dispatchEvent(new CustomEvent('dialturn',{detail:wrap(at)}));
+        if(drag?.axis==='spin' && near!==selected()) wheel.dispatchEvent(new CustomEvent('chamber',{detail:{index:near}}));
+    }
+    // Turning sticks a little at each stop, the way a notched dial does.
+    function goal(){
+        if(!dial) return drag.target;
+        const at=drag.target/step, stop=Math.round(at), off=at-stop;
+        return (stop+Math.sign(off)*.5*Math.abs(2*off)**1.7)*step;
+    }
     function load(i){
         cancelAnimationFrame(frame);
         const start=angle, delta=shortest(-i*step-start);
@@ -179,9 +224,9 @@
             pose(-i*step);
             return;
         }
-        const begin=performance.now();
+        const begin=performance.now(), duration=dial ? 200+90*Math.abs(delta/step) : 280;
         function tick(now){
-            const t=Math.min(1,(now-begin)/280);
+            const t=Math.min(1,(now-begin)/duration);
             pose(start+delta*(1-(1-t)**3));
             if(t<1 && !reduced.matches) frame=requestAnimationFrame(tick);
             else pose(-i*step);
@@ -198,6 +243,16 @@
     },true);
     wheel.addEventListener('click',e=>{
         const i=buttons.indexOf(e.target.closest('button'));
+        if(dial && i<0){
+            // The ball replays its pulse. Anywhere on the wheel counts as the closest percent.
+            if(dial.contains(e.target)) wheel.dispatchEvent(new Event('dialtap'));
+            else{
+                const box=wheel.getBoundingClientRect();
+                const a=Math.atan2(box.left+box.width/2-e.clientX,e.clientY-box.top-box.height/2);
+                buttons[wrap(Math.round((unspread(a)-angle)/step))].click();
+            }
+            return;
+        }
         if(i<0) return;
         wheel.classList.add('used');
         load(i);
@@ -205,13 +260,15 @@
 
     function bearing(e){
         if(Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<drag.deadZone) return null;
-        return Math.atan2(drag.cx-e.clientX,e.clientY-drag.cy);
+        const at=Math.atan2(drag.cx-e.clientX,e.clientY-drag.cy);
+        // Undo the bunching, so a percent stays under the finger that turns it.
+        return dial ? unspread(at) : at;
     }
     function follow(){
         frame=0;
-        const delta=shortest(drag.target-angle);
+        const to=goal(), delta=shortest(to-angle);
         if(Math.abs(delta)<.001 || reduced.matches){
-            pose(drag.target);
+            pose(to);
             return;
         }
         pose(angle+delta*.28);
@@ -220,6 +277,7 @@
     function axis(dx,dy){
         if(!drag.held) return dx>=dy?'slide':'scroll';
         if(drag.chamber==='top') return 'spin';
+        if(drag.chamber==='ball') return 'slide';
         if(drag.chamber==='side') return dx>2*dy?'slide':'spin';
         return dx>=dy?'slide':'spin';
     }
@@ -231,7 +289,7 @@
         const i=buttons.indexOf(e.target.closest('button'));
         // Use the chamber's current position, even during a tap animation.
         const y=i<0?1:Math.cos(angle+i*step);
-        const chamber=y<-Math.SQRT1_2?'top':y<Math.SQRT1_2?'side':'loaded';
+        const chamber=dial ? Math.hypot(e.clientX-cx,e.clientY-cy-box.height*.3)>box.width*.2 ? 'top' : 'ball' : y<-Math.SQRT1_2?'top':y<Math.SQRT1_2?'side':'loaded';
         drag={id:e.pointerId,x:e.clientX,y:e.clientY,cx,cy,held,chamber,
             grip:held?e.clientX-cx:0,deadZone:box.width/8};
         drag.last=bearing(e);
@@ -250,6 +308,7 @@
             view.classList.add('dragging');
             wheel.classList.add('used');
             if(drag.axis==='spin'){
+                view.classList.add('spinning');
                 cancelAnimationFrame(frame);
                 frame=0;
                 drag.target=angle;
@@ -264,7 +323,7 @@
             if(next===null) return;
             if(drag.last!==null) drag.target+=shortest(next-drag.last);
             drag.last=next;
-            if(reduced.matches) pose(drag.target);
+            if(reduced.matches) pose(goal());
             else if(!frame) frame=requestAnimationFrame(follow);
         }
     }
@@ -274,13 +333,12 @@
         const {axis,held,target}=drag;
         if(e.type==='pointerup' && !axis && !held) choose(reached(e));
         drag=null;
-        view.classList.remove('dragging');
+        view.classList.remove('dragging','spinning');
         if(axis==='spin'){
             if(e.type==='pointerup'){
                 // A fast release can be a chamber or two ahead of the animation.
-                const index=Math.round(-target/step);
-                const loaded=buttons[(index%4+4)%4];
-                loaded.click();
+                const index=wrap(Math.round(-target/step)), loaded=buttons[index];
+                stop(index);
                 if(e.pointerType==='mouse') loaded.focus({preventScroll:true,focusVisible:false});
             }else load(selected());
         }else if(axis==='slide' || (!held && !axis)){
@@ -300,6 +358,14 @@
         sync();
     });
     opponent.addEventListener('change',sync);
+    if(dial) wheel.addEventListener('keydown',e=>{
+        const by={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
+        if(!by) return;
+        e.preventDefault();
+        const next=buttons[wrap(selected()+by)];
+        next.click();
+        next.focus({preventScroll:true});
+    });
     pose(angle);
     sync();
 })();

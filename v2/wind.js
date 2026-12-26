@@ -1,7 +1,7 @@
 // Short, paired brush strokes pulled into the sphere. This renderer has no
 // particle history: the same charge time gives the same pose at any frame rate.
 const drawAuraWind = (() => {
-    const {PI, sin, cos, min, max, floor, hypot} = Math;
+    const {PI, sin, cos, min, max, floor, hypot, abs} = Math;
     const smooth = x => { x = max(0,min(1,x)); return x*x*(3-2*x); };
 
     // Each path is a cubic from (1,0) in the air to (0,0) in the orb.
@@ -153,7 +153,10 @@ const drawAuraWind = (() => {
     // Keep the natural cadence for seven frames. Then close the emitter
     // and let even the slowest plume finish its entire flight at full reach.
     const cutoff=7/60, releaseDuration=30/60;
-    function draw(ctx,seconds,r,index,viewport,accents,release=0) {
+    // share (0 to 1) is how many of this charge's strokes to draw. The dial mixes two charges by handing over their
+    // strokes one at a time; a stroke at the margin is drawn slimmer and fainter.
+    function draw(ctx,seconds,r,index,viewport,accents,release=0,share=1) {
+        const amount=(id,kind)=>share>=1 ? 1 : smooth((share*1.3-abs(sin(id*12.99+kind*4.1)*437.5)%1)/.3);
         const full=index===2, light=index===0;
         const rate=full ? 1 : light ? .67 : .78, time=(seconds+min(release,cutoff))*rate;
         const coastTime=max(0,release-cutoff);
@@ -180,52 +183,55 @@ const drawAuraWind = (() => {
         function curve(angle,bend){
             return light ? Math.abs(bend) : bend;
         }
-        function pair(id,age,life,path,style,angle,bend,length,size) {
+        function pair(id,age,life,path,style,angle,bend,length,size,part) {
             for(let side=0;side<(light?1:2);side++){
                 const u=coast(age-side*.067,life);
                 const turn=.37*u*bend;
                 const direction=bearing(angle+side*(PI+.09*sin(id*4.8)),id,light ? Math.abs(turn) : turn);
                 gust(ctx,u,path,style,direction,curve(direction,bend*(1+.12*side)),reach*length*(1-.09*side),
-                    scale*size*onset,opacity,blur*(style===plume || style===surge ? .18 : .12),accents);
+                    scale*size*onset*part,opacity*part,blur*(style===plume || style===surge ? .18 : .12),accents);
             }
         }
         // Curved teal filaments skim the outside of the much wider pulls.
         const fine=full || light ? .16 : .2;
         for(let i=floor(time/fine);i>=0 && time-i*fine<.4;i--){
-            const age=(time-i*fine)/.36;
+            const age=(time-i*fine)/.36, part=amount(i,1);
+            if(!part) continue;
             const angle=bearing(3.04+i*2.31,i,.36*coast(age,.36));
-            gust(ctx,coast(age,.36),i%2?hook:bow,thread,angle,curve(angle,1.22),reach*.86,scale*.033,.96,blur*.09,accents);
-            if(full) gust(ctx,coast(age-.09,.36),bow,thread,angle+PI,1,reach*.79,scale*.026,.9,blur*.09,accents);
+            gust(ctx,coast(age,.36),i%2?hook:bow,thread,angle,curve(angle,1.22),reach*.86,scale*.033*part,.96*part,blur*.09,accents);
+            if(full) gust(ctx,coast(age-.09,.36),bow,thread,angle+PI,1,reach*.79,scale*.026*part,.9*part,blur*.09,accents);
         }
         const blue=full ? .159 : light ? .27 : .195;
         for(let i=floor(time/blue);i>=0 && time-i*blue<.44;i--){
-            const life=.337+.036*cos(i*3.3), age=(time-i*blue)/life;
-            pair(i,age,life,bluePaths[i%bluePaths.length],i%2 ? surge : plume,3.06+i*.87+.23*sin(i*2.8),
-                .93+.25*sin(i*3.9),.8+.145*cos(i*2.6),.48+.12*cos(i*3.1));
+            const life=.337+.036*cos(i*3.3), age=(time-i*blue)/life, part=amount(i,2);
+            if(part) pair(i,age,life,bluePaths[i%bluePaths.length],i%2 ? surge : plume,3.06+i*.87+.23*sin(i*2.8),
+                .93+.25*sin(i*3.9),.8+.145*cos(i*2.6),.48+.12*cos(i*3.1),part);
         }
         // A deep blue hook turns through the gap left by each second pair.
         if(full){
             const spacing=.252;
             for(let i=floor(time/spacing);i>=0 && time-i*spacing<.42;i--){
-                const age=(time-i*spacing)/.334-.16;
+                const age=(time-i*spacing)/.334-.16, part=amount(i,3);
+                if(!part) continue;
                 const a=3.36+.66*sin(i*1.96)-.39*coast(age,.334);
-                gust(ctx,coast(age,.334),hook,surge,a,-1.05,reach*.68,scale*.35,.96,blur*.16,accents);
-                gust(ctx,coast(age-.07,.334),hook,thread,a-.05,-1.22,reach*.73,scale*.031,.9,blur*.075,accents);
+                gust(ctx,coast(age,.334),hook,surge,a,-1.05,reach*.68,scale*.35*part,.96*part,blur*.16,accents);
+                gust(ctx,coast(age-.07,.334),hook,thread,a-.05,-1.22,reach*.73,scale*.031*part,.9*part,blur*.075,accents);
             }
         }
         const white=full ? .115 : light ? .105 : .15;
         for(let i=floor(time/white);i>=0 && time-i*white<.41;i--){
-            const life=(light?.295:.266)+.046*sin(i*2.7), age=(time-i*white)/life;
+            const life=(light?.295:.266)+.046*sin(i*2.7), age=(time-i*white)/life, part=amount(i,4);
+            if(!part) continue;
             const path=whitePaths[i%whitePaths.length], wide=!light && (path===slash || path===scythe);
             pair(i,age,life,path,wide?fork:blade,3.64+i*1.18+.26*sin(i*.95),
-                i%3===1?-1:1,.96+.19*sin(i*3.8),wide ? .265 : light ? .19 : .151);
+                i%3===1?-1:1,.96+.19*sin(i*3.8),wide ? .265 : light ? .19 : .151,part);
             // A shorter cut crosses the previous blue pull diagonally, then
             // folds across its own partner. The two sides are slightly offset.
             if(full && i%3!==2){
                 const tilt=3.32+.61*sin(i*2.15);
                 const lag=age-.21;
-                gust(ctx,coast(lag,life),wide?bow:whip,blade,tilt-.26*coast(lag,life),-.94,reach*.72,scale*.139,.98,blur*.1,accents);
-                gust(ctx,coast(lag-.04,life),wide?bow:whip,blade,tilt+PI-.21*coast(lag,life),-1.14,reach*.63,scale*.11,.9,blur*.1,accents);
+                gust(ctx,coast(lag,life),wide?bow:whip,blade,tilt-.26*coast(lag,life),-.94,reach*.72,scale*.139*part,.98*part,blur*.1,accents);
+                gust(ctx,coast(lag-.04,life),wide?bow:whip,blade,tilt+PI-.21*coast(lag,life),-1.14,reach*.63,scale*.11*part,.9*part,blur*.1,accents);
             }
         }
         // A final offset pair takes the open diagonals past the selectors.

@@ -1,0 +1,59 @@
+/* The one-ball dial: a hollow glass ring turns, and one ball stays in its foot at Lucario's
+   height. Eight percents ride the ring, and each one drops into the ball. ledge.js poses them. */
+.spot:has(.dial){--w:calc(.7 * var(--size))}
+.spot fieldset:has(.dial){bottom:calc(.106 * var(--size));width:var(--w);height:var(--w)}
+.dial{position:relative;width:100%;height:100%;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab}
+.dragging .dial,.dragging .dial button{cursor:grabbing}
+/* See-through enough for the gusts to pass behind it, dark enough to read over them. It opens around the ball. */
+.ring{
+    position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    mask-image:radial-gradient(circle calc(.32 * var(--w)) at 50% 80%,transparent 74%,#000);
+}
+.ring:before{
+    content:"";position:absolute;inset:0;border-radius:50%;background:#040b1bc4;
+    mask-image:radial-gradient(closest-side,transparent 55%,#000 57%);
+}
+.ring:after{
+    content:"";position:absolute;inset:0;border-radius:50%;
+    box-shadow:inset 0 0 0 1px #bceaff,inset 0 0 0 2.5px #1b3552,0 3px 12px #0009;
+    background:radial-gradient(closest-side,transparent 54.6%,#7fa6c9 55.4%,#7fa6c9 56.2%,transparent 57%);
+}
+/* The slide arrows sit beside the foot of the ball */
+.spot:has(.dial):after{bottom:calc(.13 * var(--size) - 4px);left:calc(.2 * var(--size))}
+.spot fieldset:has(.dial):after{bottom:calc(.024 * var(--size) - 4px);right:calc(50% + .2 * var(--size))}
+/* A notch rides the rim beside every percent */
+.cuts{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.cuts path{fill:#010611;stroke:#a9cdea;stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.cuts path.near{fill:var(--violet);stroke:#f3eaff;stroke-width:1.5;filter:drop-shadow(0 0 1.5px #b85aff)}
+#ball{position:absolute;left:30.5%;top:60.5%;width:39%;height:39%;border-radius:50%}
+/* The clear pebble. morph.js fades it in as the aura shrinks away toward 0 or 160%. */
+#ball:before{
+    content:"";position:absolute;inset:0;border-radius:50%;border:1px solid #e6fbffb0;opacity:var(--glass,1);
+    background:radial-gradient(ellipse 34% 17% at 35% 17%,#fffffff2,#ffffff59 55%,transparent),
+        radial-gradient(ellipse 58% 30% at 60% 94%,#d9fbff9c,transparent),
+        radial-gradient(circle,transparent 52%,#c9f4ff2e 63%,#effdff70 71%);
+    box-shadow:inset 0 2px 5px #ffffff80,inset 0 -5px 10px #b9f3ff5c,inset 0 0 0 2px #ffffff1c,0 5px 12px #00081a8c;
+}
+/* Drawn at the ball's size and scaled down out on the ring. --in goes from 0 there to 1 inside the ball. */
+.dial button{
+    position:absolute;left:50%;top:50%;width:39%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;
+    font:700 max(24px,.15 * var(--w))/1 var(--face);font-variant-numeric:tabular-nums;color:white;white-space:nowrap;
+    touch-action:none;cursor:pointer;-webkit-text-stroke:.16em #031332;paint-order:stroke fill;
+}
+.dial button:hover{color:var(--cyan)}
+.dial button.near{pointer-events:none}
+.dial button span{position:relative;display:inline-block;translate:calc(var(--in) * -.27em)}
+.dial small{position:absolute;left:100%;bottom:.06em;margin-left:.06em;font-size:.55em;font-weight:600;opacity:calc(2 * var(--in) - 1);-webkit-text-stroke-width:.19em}
+/* The 160% line waits until the wheel stops there, so the table doesn't jump on the way past */
+body:has(.spinning) q{display:none!important}
+body:has(.spinning) .board{--shout:0px!important}
+@media (dynamic-range:high) and (forced-colors:none){
+    @supports (background-clip:text){
+        .dial button:not(.near)>span{
+            background:var(--ice) url(ui-ink.jpg) center 5.56% / 100% 400% no-repeat;
+            background-clip:text;color:transparent;-webkit-text-stroke:0;
+        }
+    }
+}
+/* Keep the labels readable over the flames */
+body:has(.dial) .reach .legend{position:relative;z-index:1}

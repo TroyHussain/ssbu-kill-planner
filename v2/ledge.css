@@ -1,5 +1,5 @@
 /* The distance control under the title (ledge.js). Colors follow the stage icon in the picker. */
-.reach q{display:block;text-align:center;margin:3px 0}
+.reach{margin-bottom:clamp(8px,2.6cqw,14px)}
 .reach .legend{margin-bottom:8px}
 .reach output{color:var(--cyan);letter-spacing:.02em;text-transform:none;font-size:1.12em;font-variant-numeric:tabular-nums}
 .reach-view{
@@ -108,7 +108,6 @@
     header{height:17cqw;margin-bottom:2.4cqw}
     .title{transform:translateY(-50%) scale(.62);transform-origin:0 50%}
     .guardian{width:20%}
-    .reach q{margin:1px 0}
     .reach .legend{margin-bottom:4px}
     .reach-view{height:min(58cqw,47.5vh)}
 }

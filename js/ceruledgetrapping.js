@@ -1,11 +1,13 @@
-// CeruLedgetrapping UI: opponent, stage, one of four Lucario percents (whatever the page's buttons say), one table.
+// CeruLedgetrapping UI: opponent, stage, one of Lucario's percents (whatever the page's buttons say), one table.
 // At the default spot the numbers come straight from the shipped table (ceruledgetrapping-table.js), so they show at
 // once. Any other distance is worked out on the device with the same code that built the table.
 (function () {
 	'use strict';
 	const Ceru = CeruCore, $id = id => document.getElementById(id);
-	const PERCENTS = [...$id('pct').querySelectorAll('button')].map(b => +b.value);
-	const LOOKS = ['0', '50', '100', '150'];   // what the stylesheets call the first to fourth button, whatever its percent
+	const ORBS = [...$id('pct').querySelectorAll('button')];
+	const PERCENTS = ORBS.map(b => +b.value);
+	const BALL = $id('ball');   // the main page's dial: the ball carries the aura, and the buttons are the percents riding the ring
+	const LOOKS = ['0', '50', '100', '150'];   // what the stylesheets call the first to fourth button; the dial marks only its last (data-look)
 	const KEY = document.body.dataset.settingsKey || 'ceruledgetrapping.settings';
 
 	// V2 drops moves that need more than this (the opponent's percent, optimal DI) to kill; 0 shows every move
@@ -134,15 +136,15 @@
 	const pressed = () => $id('pct').querySelector('[aria-pressed="true"]');
 	const aura = AuraSmoke($id('aura'), {
 		hold: location.hash === '#hold',   // testing: hand-stepped frames stay on screen
-		source: () => pressed().getBoundingClientRect()
+		source: () => (BALL || pressed()).getBoundingClientRect()
 	});
 	if (!aura.ok) document.documentElement.classList.add('noaura');
 
 	function setPercent(L, byHand) {
 		state.L = L;
 		const l = PERCENTS.indexOf(L);
-		$id('pct').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.value === L));
-		$id('app').dataset.l = LOOKS[l];
+		ORBS.forEach((b, i) => b.setAttribute('aria-pressed', i === l));
+		$id('app').dataset.l = ORBS[l].dataset.look ?? (BALL ? '' : LOOKS[l]);
 		document.documentElement.style.setProperty('--aura', state.fx ? l / 3 : 0);
 		aura.level(l, byHand);
 		render(byHand); save();
@@ -169,6 +171,8 @@
 	$id('opp').addEventListener('change', e => { state.opp = e.target.value; render(true); save(); });
 	$id('stage').addEventListener('change', e => { state.stage = e.target.value; setDistance(state.d); render(true); save(); });
 	$id('pct').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPercent(+b.value, true); });
+	// V2's wheel names the button it stopped at
+	$id('pct').addEventListener('chamber', ({ detail }) => setPercent(PERCENTS[detail.index], true));
 	$id('dist').addEventListener('input', e => { setDistance(+e.target.value); render(); });
 	$id('stock').addEventListener('change', e => { state.stock = e.target.value; render(true); });
 	$id('reset').addEventListener('click', () => { setDistance(Ceru.DEFAULT_D); state.stock = $id('stock').value = '0'; render(true); });

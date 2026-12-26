@@ -63,7 +63,10 @@ function createAuraFlames() {
         return sheet;
     }
 
-    return function drawFlames(ctx,t,r,attack,accents,release,full,wheel) {
+    // full is true or false for a whole charge. The dial passes a number between 0 and 1 (and the lift that suits its
+    // centered ball): the extra tongues fade in while the others keep their places and grow.
+    return function drawFlames(ctx,t,r,attack,accents,release,full,wheel,lifted=1) {
+        const between=typeof full==='number', grow=between ? full : full?1:0;
         if (!atlas) atlas = bake();
         // Deterministic birth times keep the reduced-motion pose reproducible.
         const time = t * 9.6, newest=floor((t-release)*9.6);
@@ -75,7 +78,7 @@ function createAuraFlames() {
             const a = (time-id)/5;
             if ((!full && id%2) || a>=1 || attack+release < a*5/9.6) continue;
             const sweep = !wheel && id%3 === 0;
-            const side = sweep || id%(wheel && !full ? 4 : 2)===0 ? -1 : 1;
+            const side = sweep || (between ? (id>>1)%2 : id%(wheel && !full ? 4 : 2))===0 ? -1 : 1;
             const lean = .55 + .49*sin(id*3.79);
             let x,y;
             if(wheel){
@@ -83,19 +86,19 @@ function createAuraFlames() {
                 // the tips either side of the top orb as they climb past it.
                 x = side*(.25+lean*a*1.45+.18*sin(9*a+id));
                 // Let the highest tongues linger above the steel as they cool.
-                const lift = full ? 4.95-1.55*a*a : 2.72;
-                y = -1-a*(lift+.65*cos(id*6.92));
+                const lift = 2.72+grow*(2.23-1.55*a*a);
+                y = -1-a*lifted*(lift+.65*cos(id*6.92));
             }else{
                 x = sweep ? -.6 - 4.4*a : side*((.75 + a*2.65)*lean + a*.33*sin(a*9+id));
                 y = sweep ? -.69 - .9*a - a*a*.86 + .13*sin(11*a+id) : -.58 - a*(3.66+.66*cos(id*6.92));
             }
-            const width = r*(full?1:.78)*(1.7+.32*sin(id*4.23)+.51*sin(a*Math.PI));
+            const width = r*(.78+.22*grow)*(1.7+.32*sin(id*4.23)+.51*sin(a*Math.PI));
             const frame = min(frames-1,floor(a*frames));
             ctx.save();
             ctx.translate(x*r,y*r);
             ctx.rotate(sweep ? -1.13 : side*(lean*(wheel?.32:.69)+.26*cos(id+a*8)));
             ctx.scale(side,1);
-            ctx.globalAlpha = strength*min(1,8*a,5*(1-a));
+            ctx.globalAlpha = strength*(between && id%2 ? full : 1)*min(1,8*a,5*(1-a));
             ctx.drawImage(atlas,frame*size,0,size,size,-width*.5,-width*.65,width,width*1.3);
             // A fifth of a lifetime is one birth interval. Only one young
             // tongue can expose its hottest flecks at a time.

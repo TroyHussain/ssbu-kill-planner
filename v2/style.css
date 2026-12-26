@@ -1,4 +1,5 @@
 @font-face{font-family:Cinzel;src:url(cinzel.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Anton;src:url(anton.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Barlow;src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Barlow;src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Barlow;src:url(barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -130,13 +131,17 @@ select{
 select:hover,.plain:hover,.pct button:hover{border-color:var(--cyan)}
 fieldset{padding:0;margin:0;border:none;min-inline-size:0}
 .legend{display:flex;justify-content:space-between;align-items:center;margin-bottom:0}
+/* Full power only: the line lands on top of the table as the sphere collapses, and the rows make room (--shout). */
 q{
-    opacity:0;color:#ebfeff;font:italic 500 3.5cqw/1.2 var(--face);letter-spacing:.025em;
-    text-transform:none;transition:opacity .2s;
-    -webkit-text-stroke:.12em #031332;paint-order:stroke fill;
-    text-shadow:0 1px 2px #000,0 0 4px #000,0 0 7px #000;
+    display:none;quotes:none;text-align:center;white-space:nowrap;text-transform:uppercase;
+    font:400 8.7cqw/1.12 Anton,var(--face);letter-spacing:.022em;padding:0 .1em;margin-bottom:1.5cqw;
+    background:linear-gradient(transparent 34%,#53dcff 58%,#8a3dff 92%),#fff;
+    -webkit-background-clip:text;background-clip:text;color:transparent;transform:skewX(-9deg);
+    filter:drop-shadow(0 0 1px #000) drop-shadow(0 .055em 0 #1b0547) drop-shadow(0 0 .28em #5b18ffd9);
 }
-[data-l="150"] q{opacity:1;transition:none}
+[data-l="150"] q{display:block;animation:shout .24s .2s cubic-bezier(.2,1.5,.4,1) both}
+[data-l="150"] .board{--shout:11.3cqw}
+@keyframes shout{from{opacity:0;transform:skewX(-9deg) scale(1.5)}}
 .pct button{
     position:absolute;left:50%;top:50%;width:40%;aspect-ratio:1;border-radius:50%;padding:0;font:600 calc(.096 * var(--size))/1 var(--face);
     color:var(--ice);transition:border-color .15s,box-shadow .15s;
@@ -213,7 +218,7 @@ tbody th{font-size:min(4.35cqw,.5 * var(--row));color:var(--ice)}
 /* A full row is 10.65cqw tall. With many moves showing, --row shrinks so the table still fits the screen, and the
    type follows. --room is what the rows have to share; --rows comes from ceruledgetrapping.js. */
 .board{
-    --room:calc(100svh - 31cqw - 2 * clamp(16px,22vh - 138px,44px));
+    --room:calc(100svh - var(--shout,0px) - 31cqw - 2 * clamp(16px,22vh - 138px,44px));
     --row:clamp(30px,var(--room) / var(--rows,12),10.65cqw);
 }
 tbody{font-size:min(5.45cqw,.6 * var(--row))}
@@ -266,6 +271,7 @@ input[type=range]{width:100%;display:block;height:30px}
         }
         th.o,td.o [data-id],.adv .o{background-position-y:50%;background-color:var(--violet)}
         th.b,td.b [data-id],.adv :is(.b,output){background-position-y:94.44%;background-color:var(--cyan)}
+        q{background:linear-gradient(transparent 34%,#53dcff 58%,#8a3dff 92%),white url(ui-ink.jpg) center 5.56% / 100% 400% no-repeat;background-clip:text}
         h1 span{
             background:linear-gradient(transparent 46%,#62baff7a),white url(ui-ink.jpg) center 5.56% / 100% 400% no-repeat;
             background-clip:text;
@@ -295,7 +301,7 @@ input[type=range]{width:100%;display:block;height:30px}
     .field{margin-top:6px}
     .picks label,.legend{font-size:max(11px,3.6cqw);letter-spacing:.09em}
     .pick-name{font-size:max(13px,4.35cqw)}
-    .board{--room:calc(100svh - 497px);--row:clamp(24px,var(--room) / var(--rows,12),10.65cqw)}
+    .board{--room:calc(100svh - var(--shout,0px) - 486px);--row:clamp(22px,var(--room) / var(--rows,12),10.65cqw)}
     .under{display:inline;margin-left:.45em}
     .where{font-size:max(12px,3.6cqw)}
     details{margin-top:4px}
@@ -310,11 +316,13 @@ input[type=range]{width:100%;display:block;height:30px}
     .pick-name{font-size:max(12px,4.25cqw)}
     .field{margin-top:5px}
     thead th{padding-block:2.7cqw}
-    .board{--room:calc(100svh - 18px - 9cqw);--row:clamp(23px,var(--room) / var(--rows,12),9.75cqw)}
+    q{font-size:6.6cqw;margin-bottom:.8cqw}
+    [data-l="150"] .board{--shout:8.2cqw}
+    .board{--room:calc(100svh - var(--shout,0px) - 18px - 9cqw);--row:clamp(21px,var(--room) / var(--rows,12),9.75cqw)}
     .under{display:inline;margin-left:.45em}
     .where{padding-block:2cqw}
     details{margin-top:0}
     summary{padding:8px 10px;min-height:44px}
     main:has(details[open]){align-items:start}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

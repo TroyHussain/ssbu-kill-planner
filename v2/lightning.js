@@ -1,6 +1,7 @@
 // Short discharges rooted at the rim. t and attack are in seconds.
 // The same arc bends, extends and breaks apart throughout its lifetime.
-function drawAuraLightning(ctx, t, r, attack, accents, release) {
+// share (0 to 1) is how many of the discharges to draw. The dial brings them in one by one.
+function drawAuraLightning(ctx, t, r, attack, accents, release, share=1) {
     const { sin, cos, PI, floor, min, max } = Math;
     const smooth = v => {
         const u = min(1, max(0, v));
@@ -19,7 +20,9 @@ function drawAuraLightning(ctx, t, r, attack, accents, release) {
         const seed = id * 2.39996;
         const age = (clock - id * spacing) / (.244 + .034 * sin(seed));
         if (age >= 1) continue;
-        const intensity = smooth(age / .25) * smooth((1 - age) / .53);
+        const part = share>=1 ? 1 : smooth((share*1.3 - Math.abs(sin(id*12.99+1.7)*437.5)%1)/.3);
+        if (!part) continue;
+        const intensity = part * smooth(age / .25) * smooth((1 - age) / .53);
         const extent = 3.6 + .84 * sin(seed * 2.1);
         const bend = .35 * cos(seed * 1.7);
         const head = .08 + .92 * smooth(age / .68);

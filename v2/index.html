@@ -12,10 +12,11 @@
     <link rel="apple-touch-icon" href="helmet-180.png" />
     <link rel="icon" href="helmet-180.png" type="image/png" />
     <meta name="theme-color" content="#000000" />
-    <link rel="stylesheet" href="style.css?v=fc28793ecb">
-    <link rel="stylesheet" href="ledge.css?v=fc28793ecb">
+    <link rel="stylesheet" href="style.css?v=0c7203e41d">
+    <link rel="stylesheet" href="ledge.css?v=0c7203e41d">
+    <link rel="stylesheet" href="dial.css?v=0c7203e41d">
 </head>
-<body id="app" data-settings-key="ceruledgetrapping.v2.settings" data-open-percent="70" data-hide-over="150" data-reach="45">
+<body id="app" data-settings-key="ceruledgetrapping.v2.settings" data-frame="11.5 57" data-open-percent="70" data-hide-over="150" data-reach="45">
 <!-- Keep the broad halo behind the mountains and the moving strokes in front. -->
 <div class="sky" aria-hidden="true"><img src="aurora-hdr.jpg" alt=""></div>
 <div class="halo" aria-hidden="true" hidden></div>
@@ -48,22 +49,22 @@
             <div class="spot">
                 <fieldset>
                     <legend class="vh">Lucario’s percent</legend>
-                    <div class="pct" id="pct">
-                        <div class="steel" aria-hidden="true">
-                            <div class="cylinder"><i></i><i></i><i></i><i></i></div>
-                        </div>
-                        <svg class="spin-hint" aria-hidden="true" viewBox="0 0 100 100">
-                            <path d="M70 7Q86 14 93 30l-4-2.5m4 2.5.5-4.5"/>
-                        </svg>
-                        <button type="button" value="30"><span>30<small>%</small></span></button>
-                        <button type="button" value="70"><span>70<small>%</small></span></button>
-                        <button type="button" value="120"><span>120<small>%</small></span></button>
-                        <button type="button" value="160"><span>160<small>%</small></span></button>
+                    <div class="dial" id="pct">
+                        <div class="ring" aria-hidden="true"></div>
+                        <svg class="cuts" aria-hidden="true" viewBox="0 0 100 100"></svg>
+                        <div id="ball" aria-hidden="true"></div>
+                        <button type="button" value="0" aria-label="0%"><span>0<small>%</small></span></button>
+                        <button type="button" value="30" aria-label="30%"><span>30<small>%</small></span></button>
+                        <button type="button" value="50" aria-label="50%"><span>50<small>%</small></span></button>
+                        <button type="button" value="70" aria-label="70%"><span>70<small>%</small></span></button>
+                        <button type="button" value="90" aria-label="90%"><span>90<small>%</small></span></button>
+                        <button type="button" value="120" aria-label="120%"><span>120<small>%</small></span></button>
+                        <button type="button" value="140" aria-label="140%"><span>140<small>%</small></span></button>
+                        <button type="button" value="160" data-look="150" aria-label="160%"><span>160<small>%</small></span></button>
                     </div>
                 </fieldset>
             </div>
         </div>
-        <q>Behold the power of aura!</q>
     </div>
     <div class="picks">
         <label for="opp"><span>Opponent</span><div class="field"><span class="portrait"><img id="portrait" alt=""></span><select id="opp"></select></div></label>
@@ -72,6 +73,7 @@
 
   </div>
   <div class="results">
+    <q>Behold the power of aura!</q>
     <section class="board" id="board" aria-label="Kill percents">
         <table>
             <thead><tr><th scope="col">Kills at</th><th scope="col" class="b">Optimal DI</th><th scope="col" class="n">No DI</th><th scope="col" class="o">DI out</th></tr></thead>
@@ -92,6 +94,7 @@
             </select></div></label>
             <label class="check"><input id="fx" type="checkbox" checked /> Aura effects</label>
             <button type="button" class="plain" id="reset">Back to 1 unit, even stocks</button>
+            <p>Turn the ring or tap a number for Lucario’s percent. Drag the ball or the stage for the distance.</p>
             <p>Numbers are the opponent's percent before the hit, rounded up. 1v1, fresh moves, strongest hitbox, launched off the ledge they're standing by. Upair hits them in the air at each jump's height; everything else hits them on the ground.</p>
             <p><span class="b">Optimal DI</span>: their best possible stick angle. <span class="n">No DI</span>: they hold nothing. <span class="o">DI out</span>: they hold straight away from the stage. In all three they drift back once hitstun ends. Aura Sphere is fully charged, the smashes aren’t, Force Palm is the grab, and Nair is the strong first hit. Counter does the same damage whatever it counters. Moves that need more than 150% with optimal DI are hidden.</p>
         </div>
@@ -99,20 +102,20 @@
   </div>
 </main>
 
-<script src="../js/formulas.js?v=fc28793ecb"></script>
-<script src="../js/knockback.js?v=fc28793ecb"></script>
-<script src="../js/killplanner-data.js?v=fc28793ecb"></script>
-<script src="../js/killplanner-core.js?v=fc28793ecb"></script>
-<script src="../js/ceruledgetrapping-core.js?v=fc28793ecb"></script>
-<script src="../js/ceruledgetrapping-table.js?v=fc28793ecb"></script>
-<script src="vortex.js?v=fc28793ecb"></script>
-<script src="flames.js?v=fc28793ecb"></script>
-<script src="lightning.js?v=fc28793ecb"></script>
-<script src="wind.js?v=fc28793ecb"></script>
-<script src="accents.js?v=fc28793ecb"></script>
-<script src="charge.js?v=fc28793ecb"></script>
-<script src="../js/ceruledgetrapping.js?v=fc28793ecb"></script>
-<script src="app.js?v=fc28793ecb"></script>
-<script src="ledge.js?v=fc28793ecb"></script>
+<script src="../js/formulas.js?v=0c7203e41d"></script>
+<script src="../js/knockback.js?v=0c7203e41d"></script>
+<script src="../js/killplanner-data.js?v=0c7203e41d"></script>
+<script src="../js/killplanner-core.js?v=0c7203e41d"></script>
+<script src="../js/ceruledgetrapping-core.js?v=0c7203e41d"></script>
+<script src="../js/ceruledgetrapping-table.js?v=0c7203e41d"></script>
+<script src="vortex.js?v=0c7203e41d"></script>
+<script src="flames.js?v=0c7203e41d"></script>
+<script src="lightning.js?v=0c7203e41d"></script>
+<script src="wind.js?v=0c7203e41d"></script>
+<script src="accents.js?v=0c7203e41d"></script>
+<script src="morph.js?v=0c7203e41d"></script>
+<script src="../js/ceruledgetrapping.js?v=0c7203e41d"></script>
+<script src="app.js?v=0c7203e41d"></script>
+<script src="ledge.js?v=0c7203e41d"></script>
 </body>
 </html>
